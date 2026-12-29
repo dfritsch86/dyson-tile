@@ -324,6 +324,13 @@
     .page.lines { gap: 6px; }
     .page.lines h3:not(:first-child) { margin-top: 14px; }
     .control { position: relative; flex: none; width: calc(50% - 4px); }
+    /* The name above, the control below at full width. */
+    .row.two-rows { flex-wrap: wrap; row-gap: 4px; }
+    .two-rows .content { flex-basis: 100%; }
+    .page.lines .two-rows:not(:last-child) { margin-bottom: 10px; }
+    .control.wide { width: 100%; display: flex; gap: 8px; }
+    .wide ha-control-slider { flex: 1; min-width: 0; }
+    .wide ha-control-button { flex: none; width: 48px; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .value { position: relative; flex: none; max-width: 60%; font-size: 14px; color: var(--secondary-text-color); pointer-events: none; }
     h3 { margin: 4px 0 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--secondary-text-color); }
     hr { width: 100%; border: 0; border-top: 1px solid var(--divider-color); margin: 4px 0; }
@@ -396,22 +403,28 @@
       this.root = el('div', 'control');
     }
 
-    choose(value) {
+    // With a delay, only the last of several quick changes is sent.
+    choose(value, delay = 0) {
       this.held = value;
       clearTimeout(this.timer);
-      this.timer = setTimeout(() => { this.held = undefined; if (this.last) this.update(this.last); }, 4000);
-      this.onChange(value);
+      const send = () => {
+        this.timer = setTimeout(() => { this.held = undefined; if (this.last) this.update(this.last); }, 4000);
+        this.onChange(value);
+      };
+      if (delay) this.timer = setTimeout(send, delay);
+      else send();
       if (this.last) this.update(this.last);
     }
 
     update(v) {
       this.last = v;
       if (this.held !== undefined && this.held === v.value) this.held = undefined;
+      this.value = this.held === undefined ? v.value : this.held;
       this.node.disabled = !!v.gone;
       this.root.classList.toggle('disabled', !!v.gone);
       this.node.label = v.name;
       this.node.ariaLabel = v.name;
-      this.show(this.held === undefined ? v.value : this.held, v);
+      this.show(this.value, v);
     }
   }
 
@@ -473,6 +486,48 @@
       if (this.moving) return;
       this.node.value = value;
       if (this.onShow) this.onShow(value);
+    }
+  }
+
+  // The slider with a button at each end for exact values. Holding a button keeps counting.
+  class ExactSlider extends Slider {
+    constructor(onChange, format) {
+      super(onChange, format);
+      this.root.classList.add('wide');
+      this.less = this._button('mdi:minus', -1);
+      this.more = this._button('mdi:plus', 1);
+      this.root.prepend(this.less);
+      this.node.after(this.more);
+    }
+
+    _button(icon, direction) {
+      const button = el('ha-control-button');
+      button.append(el('ha-icon', '', { icon }));
+      const count = () => {
+        const { min, max, step } = this.last;
+        const value = clamp((this.value === undefined ? min : this.value) + direction * step, min, max);
+        if (value !== this.value) this.choose(value, 700);
+      };
+      let timer;
+      let counted;
+      const stop = () => { clearTimeout(timer); clearInterval(timer); };
+      button.addEventListener('pointerdown', () => {
+        stop();
+        counted = false;
+        timer = setTimeout(() => { counted = true; timer = setInterval(count, 80); }, 400);
+      });
+      for (const type of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(type, stop);
+      button.addEventListener('contextmenu', (ev) => ev.preventDefault());
+      button.addEventListener('click', () => { if (!counted) count(); counted = false; });
+      return button;
+    }
+
+    show(value, v) {
+      super.show(value, v);
+      this.less.label = `${v.name} −`;
+      this.more.label = `${v.name} +`;
+      this.less.disabled = !!v.gone || value === v.min;
+      this.more.disabled = !!v.gone || value === v.max;
     }
   }
 
@@ -809,7 +864,7 @@
     // A page is a list of rows; each has a root and an update(d).
     _row(options, read) {
       const row = new Row(options);
-      return { root: row.root, update: (d) => row.update({ hass: d.hass, color: d.color, ...read(d) }) };
+      return { row, root: row.root, update: (d) => row.update({ hass: d.hass, color: d.color, ...read(d) }) };
     }
 
     _title(text) { return { root: el('h3', '', { textContent: text }) }; }
@@ -833,13 +888,19 @@
       const id = st.entity_id;
       const unit = st.attributes.unit_of_measurement || '';
       const format = (value) => `${formatNumber(value, this._d.language)}${unit === '°' ? '' : ' '}${unit}`;
-      const slider = new Slider((value) => this._call('number', 'set_value', { entity_id: id, value }), format);
-      slider.onShow = onShow;
-      return this._line(id, slider, (d) => {
+      const slider = new ExactSlider((value) => this._call('number', 'set_value', { entity_id: id, value }), format);
+      const line = this._line(id, slider, (d) => {
         const { min, max, step } = d[key].attributes;
         const value = numberOf(d[key]);
         return { name, state: value === undefined ? undefined : format(value), control: { value, min, max, step, gone: isGone(d[key]) } };
       });
+      // The number below the name follows the slider and the buttons right away.
+      slider.onShow = (value) => {
+        if (value !== undefined) line.row.state.textContent = format(Math.round(value));
+        if (onShow) onShow(value);
+      };
+      line.root.classList.add('two-rows');
+      return line;
     }
 
     _speedRow() {
@@ -986,11 +1047,11 @@
       }
       list.push(this._line(id, new Slider((humidity) => this._call('humidifier', 'set_humidity', { entity_id: id, humidity }), (value) => this._d.percent(value)), (now) => {
         const { humidity, min_humidity: min, max_humidity: max, target_humidity_step: step } = now.humidifier.attributes;
-        // In auto mode, the Dyson chooses the target itself and ignores any other.
+        // In auto mode, the Dyson chooses the target itself and ignores any other. When off, there is nothing to aim for.
         const auto = now.humidifier.attributes.mode === 'auto';
         return { name: text.target, color: WATER, state: [humidity && now.percent(humidity), auto && text.automatic],
           // The Dyson knows steps of 10 %.
-          control: { value: humidity, min, max, step: step || 10, gone: auto || isGone(now.humidifier) } };
+          control: { value: humidity, min, max, step: step || 10, gone: auto || !isOn(now.humidifier) } };
       }));
       if (d.hardness) {
         const select = d.hardness.entity_id;
