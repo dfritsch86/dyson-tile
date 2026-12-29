@@ -12,6 +12,9 @@ const view = (path_, cards) => ({ title: path_, path: path_, type: 'sections', s
 const DASHBOARD = { views: [
   view('tiles', FANS.map((name) => card({ entity: `fan.${name}` }))),
   ...FANS.map((name) => view(name, [card({ entity: `fan.${name}` })])),
+  // For the pictures of the readme.
+  { ...view('demo', []), sections: [{ type: 'grid', cards: [{ type: 'heading', heading: 'Air at home', icon: 'mdi:air-filter' },
+    ...['living_room', 'bedroom', 'office'].map((name) => card({ entity: `fan.${name}`, name: { living_room: 'Living room', bedroom: 'Bedroom', office: 'Office' }[name] }))] }] },
   // Next to Home Assistant's own tile, and with other options.
   view('options', [
     card({ entity: 'fan.living_room', name: 'Same' }),
@@ -96,4 +99,16 @@ const call = (domain, service, data = {}) => request(`/api/services/${domain}/${
 
 const state = (entityId) => request(`/api/states/${entityId}`, undefined, login().token);
 
-module.exports = { URL: URL_, setUp, login, call, state };
+// Something to see in the small graphs of the pollutants.
+async function fillGraphs() {
+  for (let i = 0; i < 12; i += 1) {
+    for (const fan of ['living_room', 'attic']) {
+      const wave = 1 + Math.sin(i * 1.3) * 0.4;
+      const base = fan === 'attic' ? { p25r: 9, p10r: 140, voc: 0.3, aqi: 170 } : { p25r: 4, p10r: 6, voc: 0.019, aqi: 33, no2: 12 };
+      await call('hass_dyson', 'change', { fan, sensor: Object.fromEntries(Object.entries(base).map(([k, v]) => [k, Number((v * (i === 11 ? 1 : wave)).toFixed(3))])) });
+    }
+    await new Promise((done) => { setTimeout(done, 250); });
+  }
+}
+
+module.exports = { URL: URL_, fillGraphs, setUp, login, call, state };

@@ -1,10 +1,9 @@
 #!/bin/sh
-# Runs the tests against a fresh Home Assistant in Docker: tests/run.sh [version] [playwright options]
-# RUN is the command to run instead of the tests, for example RUN="node record.js".
+# Runs the tests against a fresh Home Assistant in Docker: tests/run.sh [version]
+# RUN is the command to run: "node controls.js" (default), "node tile.js", or for example "node record.js".
 set -e
 cd "$(dirname "$0")"
 version="${1:-stable}"
-[ $# -gt 0 ] && shift
 port="${HA_PORT:-18123}"
 name="dyson-tile-test-$port"
 export TEST_OUTPUT="${TEST_OUTPUT:-$(pwd)/output}"
@@ -23,6 +22,6 @@ docker start "$name" >/dev/null
 
 export HA_URL="http://127.0.0.1:$port"
 result=0
-if [ -n "$RUN" ]; then $RUN || result=$?; else npx playwright test "$@" || result=$?; fi
+${RUN:-node controls.js} || result=$?
 docker logs "$name" > "$TEST_OUTPUT/home-assistant.log" 2>&1 || true
 exit $result
