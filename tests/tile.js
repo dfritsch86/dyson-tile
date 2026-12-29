@@ -81,6 +81,44 @@ const LANGUAGES = {
     is('no connection', await cellar.locator('dyson-tile .state').first().textContent(), 'Unavailable');
     await cellar.context().close();
   });
+  await step('details', async () => {
+    const one = await open('living_room');
+    await press(one, 0);
+    const dialog = one.locator('dyson-tile-dialog');
+    await dialog.locator('.page').first().waitFor();
+    await one.waitForTimeout(800);
+    const back = async () => { await dialog.locator('ha-icon-button-prev:visible').click(); await one.waitForTimeout(250); };
+    const names = () => dialog.locator('.row:visible .name').allTextContents();
+    const row = (index) => dialog.locator('.row:visible').nth(index);
+    const seen = [];
+    // Every row leads to another page of the card or to Home Assistant's details of its entity.
+    const visit = async (page_) => {
+      const list = await names();
+      for (let i = 0; i < list.length; i += 1) {
+        const link = await row(i).locator('.arrow').count();
+        await row(i).locator('> .background').click({ position: { x: 90, y: 14 }, timeout: 5000 });
+        await one.waitForTimeout(350);
+        if (link) { await visit(list[i]); } else {
+          const details = dialog.locator('ha-more-info-info:visible');
+          const id = await details.count() ? await details.evaluate((node) => node.entityId) : 'nothing';
+          seen.push(`${page_}/${list[i]}: ${id}`);
+          if (id === 'nothing') continue;
+        }
+        await back();
+      }
+    };
+    await visit('Main');
+    is(`every row of ${seen.length} opens its details`, seen.filter((line) => line.endsWith('nothing')).join() || 'all', 'all');
+    for (const line of ['Main/Speed: fan.living_room', 'Main/Mode: fan.living_room', 'Main/Oscillation: select.living_room_oscillation_mode',
+      'Main/Direction: fan.living_room', 'Settings/Reconnect: button.living_room_reconnect']) is(line, seen.includes(line) || seen.join(' | '), true);
+    await one.context().close();
+    // A small model, with fewer entities.
+    const desk = await open('desk');
+    await press(desk, 0);
+    await desk.locator('dyson-tile-dialog .page').first().waitFor();
+    is('also on small models', await desk.locator('dyson-tile-dialog .row:visible > .background:not([role=button])').count(), 0);
+    await desk.context().close();
+  });
   const languages = Object.entries(LANGUAGES);
   await Promise.all([0, 1].map(async () => {
     for (let next = languages.shift(); next; next = languages.shift()) {

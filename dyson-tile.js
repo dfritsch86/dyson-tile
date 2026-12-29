@@ -992,7 +992,7 @@
       const id = this._d.fan.entity_id;
       const icons = { auto: 'mdi:fan-auto', manual: 'mdi:hand-back-right-outline', heat: 'mdi:heat-wave' };
       const choice = new Choice((value) => this._call('fan', 'set_preset_mode', { entity_id: id, preset_mode: value }));
-      return this._row({ control: choice }, (d) => ({
+      return this._row({ control: choice, onInfo: { tap: () => this._openDetails(id) } }, (d) => ({
         name: d.text.mode, icon: icons[d.mode] || 'mdi:fan', color: d.on ? d.color : OFF,
         control: { value: d.mode, gone: d.gone, options: d.fan.attributes.preset_modes.map((value) => ({ value, label: d.modeName(value), icon: icons[value] })) },
       }));
@@ -1005,16 +1005,17 @@
       const inList = hasOff(oscillation);
       const oscillate = (oscillating) => this._call('fan', 'oscillate', { entity_id: id, oscillating });
       const onIcon = { tap: () => oscillate(!isMoving(this._d)) };
+      const onInfo = { tap: () => this._openDetails(oscillation ? oscillation.entity_id : id) };
       const base = (d) => ({ name: d.text.oscillation, icon: isMoving(d) ? 'mdi:arrow-oscillating' : 'mdi:arrow-oscillating-off', color: isMoving(d) ? d.color : OFF });
       if (!oscillation) {
-        return this._row({ onIcon, control: new Switch(oscillate, 'mdi:arrow-oscillating', 'mdi:arrow-oscillating-off') },
+        return this._row({ onIcon, onInfo, control: new Switch(oscillate, 'mdi:arrow-oscillating', 'mdi:arrow-oscillating-off') },
           (d) => ({ ...base(d), control: { value: isMoving(d), gone: d.gone } }));
       }
       const menu = new Menu((value) => {
         if (value === 'off' && !inList) oscillate(false);
         else this._call('select', 'select_option', { entity_id: oscillation.entity_id, option: value });
       });
-      return this._row({ onIcon, control: menu }, (d) => {
+      return this._row({ onIcon, onInfo, control: menu }, (d) => {
         const { attributes } = d.oscillation;
         const missing = attributes.options.includes('breeze') ? NOT_WITH_BREEZE : [];
         // The integration also reports a width of 180° as this preset.
@@ -1029,7 +1030,7 @@
     _directionRow() {
       const id = this._d.fan.entity_id;
       const choice = new Choice((value) => this._call('fan', 'set_direction', { entity_id: id, direction: value }));
-      return this._row({ control: choice }, (d) => {
+      return this._row({ control: choice, onInfo: { tap: () => this._openDetails(id) } }, (d) => {
         const { direction } = d.fan.attributes;
         return {
           name: d.text.direction, icon: direction === 'reverse' ? 'mdi:rotate-left' : 'mdi:rotate-right', color: d.on ? d.color : OFF,
@@ -1189,7 +1190,7 @@
         button.append(el('ha-icon', '', { icon: 'mdi:wifi-sync' }));
         const root = el('div', 'control');
         root.append(button);
-        list.push(this._row({ plain: true, control: { root, update: ({ gone }) => { button.disabled = gone; } } }, (now) => ({ name: text.reconnect, control: { gone: isGone(now.reconnect) } })));
+        list.push(this._line(d.reconnect.entity_id, { root, update: ({ gone }) => { button.disabled = gone; } }, (now) => ({ name: text.reconnect, control: { gone: isGone(now.reconnect) } })));
       }
       return { lines: true, rows: list };
     }
