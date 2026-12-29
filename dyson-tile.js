@@ -266,6 +266,11 @@
   const hasOff = (oscillation) => !!oscillation && (oscillation.attributes.options || []).includes('off');
   const isMoving = (d) => (hasOff(d.oscillation) ? isKnown(d.oscillation) && d.oscillation.state !== 'off' : d.fan.attributes.oscillating === true);
 
+  // The models with a humidifier, which are those with Breeze, ignore these two presets of the integration (0.41).
+  // They can turn that far, but only when it is set as the width.
+  const WIDE = ['180°', '350°'];
+  const hasBreeze = (oscillation) => (oscillation.attributes.options || []).includes('breeze');
+
   // What the tile can say below its name. Anything else, such as an attribute, is left to Home Assistant.
   const STATE_CONTENT = { speed: 'cSpeed', air_quality: 'air', preset_mode: 'cMode', air_quality_index: 'cIndex', filter_life: 'cFilter', last_changed: 'cChanged' };
   const DEFAULT_CONTENT = ['speed', 'air_quality'];
@@ -1007,11 +1012,15 @@
           (d) => ({ ...base(d), control: { value: isMoving(d), gone: d.gone } }));
       }
       const menu = new Menu((value) => {
+        const { width } = this._d;
         if (value === 'off' && !inList) oscillate(false);
+        else if (WIDE.includes(value) && hasBreeze(oscillation) && width) this._call('number', 'set_value', { entity_id: width.entity_id, value: parseInt(value, 10) });
         else this._call('select', 'select_option', { entity_id: oscillation.entity_id, option: value });
       });
       return this._row({ onIcon, control: menu }, (d) => {
-        const { state, attributes } = d.oscillation;
+        const { attributes } = d.oscillation;
+        // The widest range such a Dyson can do is a little less than 350°.
+        const state = d.oscillation.state === 'custom' && hasBreeze(d.oscillation) && numberOf(d.width) >= 340 ? '350°' : d.oscillation.state;
         const label = (value) => (value === 'off' ? d.text.off : d.text.states[value] || d.hass.formatEntityState(d.oscillation, value));
         // "Custom" is only what the sliders have set, not something to choose.
         const values = [...(inList ? [] : ['off']), ...attributes.options.filter((o) => o !== 'custom' || state === 'custom')];

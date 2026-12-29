@@ -21,4 +21,10 @@ class PretendNumber(PretendEntity, NumberEntity):
         return self.values[self.key][0]
 
     async def async_set_native_value(self, value):
+        if self.key == "oscillation_angle_span":
+            # As the real one: it starts moving, and a width like that of a preset counts as the preset.
+            value = min(value, 344)
+            mode = self.fan["select"]["oscillation_mode"]
+            mode[0] = f"{value:.0f}°" if value in (45, 90, 180) else "custom"
+            self.fan["oscillating"] = True
         self.set([value, *self.values[self.key][1:]])

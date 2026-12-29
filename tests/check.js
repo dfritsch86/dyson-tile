@@ -49,6 +49,10 @@ const home = require('./home.js');
     await choose('Oscillation', 'Off'); await expect('oscillation off', F, 'oscillating', false);
     await page.waitForTimeout(400);
     await choose('Oscillation', '180°'); await expect('oscillation 180°', 'select.living_room_oscillation_mode', null, '180°');
+    const W = 'number.living_room_oscillation_angle_span'; const shown = () => row('Oscillation').locator('ha-control-select-menu').evaluate((node) => node.value);
+    await home.call('number', 'set_value', { entity_id: W, value: 140 }); await expect('a width of its own', 'select.living_room_oscillation_mode', null, 'custom'); await page.waitForTimeout(400);
+    await choose('Oscillation', '350°'); await expect('350° is the widest', W, null, '344'); await page.waitForTimeout(4600); is('and stays selected', await shown(), '350°');
+    await choose('Oscillation', '45°'); await expect('45° after it', 'select.living_room_oscillation_mode', null, '45°'); await page.waitForTimeout(4600); is('45° stays selected', await shown(), '45°');
     await row('Oscillation').locator('ha-tile-icon').click(); await expect('its icon stops it', F, 'oscillating', false);
   });
   await step('airflow', async () => {

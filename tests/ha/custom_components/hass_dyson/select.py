@@ -24,4 +24,10 @@ class PretendSelect(PretendEntity, SelectEntity):
         # As the real one: choosing an angle also starts the movement.
         if self.key.startswith("oscillation"):
             self.fan["oscillating"] = option != "off"
+            # As seen on a real one: with a humidifier, it ignores the wide presets.
+            if "breeze" in self.options and option in ("180°", "350°"):
+                self.home.updated()
+                return
+            if "oscillation_angle_span" in self.fan["number"] and option[:-1].isdigit():
+                self.fan["number"]["oscillation_angle_span"][0] = int(option[:-1])
         self.set([option, self.options])
