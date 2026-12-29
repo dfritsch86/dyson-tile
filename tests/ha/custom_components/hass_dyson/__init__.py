@@ -39,7 +39,7 @@ FANS = {
         "Living room Dyson",
         humidifier={"on": True, "mode": "normal", "target": 50},
         select={"oscillation_mode": ["90°", ["45°", "90°", "180°", "350°", "breeze", "custom"]], "water_hardness": ["Hard", ["Soft", "Medium", "Hard"]]},
-        sensor={"next_cleaning_cycle": 571, "cleaning_time_remaining": 0},
+        sensor={"next_cleaning_cycle": 571, "cleaning_time_remaining": 60},
     ),
     "bedroom": purifier("Bedroom Dyson", on=False, sensor={"p25r": 60, "voc": 0.075, "aqi": 128, "aqi_category": "poor", "dominant_pollutant": "PM2.5, VOC"}),
     # Auto mode: no speed of its own.

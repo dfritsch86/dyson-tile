@@ -803,9 +803,9 @@
           return { name: text.cleaning, value: hours >= 48 ? inDays() : now.hass.formatEntityState(now.cleaning) };
         }));
       }
-      // Only while it is being cleaned.
+      // Before a cleaning, the Dyson reports how long it will take. That is no time left yet.
       if (d.cleaningLeft) {
-        list.push(this._line(d.cleaningLeft.entity_id, undefined, (now) => ({ name: text.cleaningLeft, hidden: !numberOf(now.cleaningLeft), value: now.hass.formatEntityState(now.cleaningLeft) })));
+        list.push(this._line(d.cleaningLeft.entity_id, undefined, (now) => ({ name: text.cleaningLeft, hidden: !numberOf(now.cleaningLeft) || numberOf(now.cleaning) > 0, value: now.hass.formatEntityState(now.cleaningLeft) })));
       }
       return { lines: true, rows: list };
     }

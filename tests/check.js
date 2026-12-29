@@ -61,7 +61,10 @@ const home = require('./home.js');
   });
   await step('humidifier', async () => {
     const H = 'humidifier.living_room';
-    await open('Humidifier'); await slide('Target humidity', 0.99); await expect('target humidity', H, 'humidity', 70);
+    await open('Humidifier'); is('no cleaning time before a cleaning', await row('Cleaning time left').count(), 0);
+    await home.call('hass_dyson', 'change', { fan: 'living_room', sensor: { next_cleaning_cycle: 0 } });
+    await row('Cleaning time left').waitFor({ timeout: 4000 }); is('cleaning time during a cleaning', true, true);
+    await slide('Target humidity', 0.99); await expect('target humidity', H, 'humidity', 70);
     await row('Mode').getByRole('radio', { name: 'Auto' }).click(); await expect('humidifier mode', H, 'mode', 'auto');
     await choose('Water hardness', 'Soft'); await expect('water hardness', 'select.living_room_water_hardness', null, 'Soft');
     await row('Humidifier').locator('ha-control-switch').click(); await expect('humidifier off', H, null, 'off');
