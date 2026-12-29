@@ -12,6 +12,7 @@ const SHEETS = {
   '5-dark': [['living_room', [], 'dark'], ['attic', ['Very poor air'], 'dark'], ['living_room', ['Settings'], 'dark']],
   '8-sweep': [['living_room', ['Aim and width'], 'dark'], ['bedroom', ['Aim and width']], ['living_room', ['Ausrichtung und Breite'], 'light', 'de']],
   '7-air': [['living_room', ['Good air']], ['living_room', ['Good air'], 'dark'], ['living_room', ['Gute Luft'], 'light', 'de']],
+  '9-problems': [['attic', []], ['office', []], ['attic', [], 'dark', 'de'], ['office', [], 'light', 'de']],
   '6-german': [['attic', [], 'light', 'de'], ['living_room', ['Befeuchter'], 'light', 'de'], ['office', ['Einstellungen'], 'light', 'de']],
 };
 

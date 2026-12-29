@@ -126,6 +126,29 @@ const home = require('./home.js');
     is('no warning yet', await row('Replace filter').count(), 0);
     await home.call('hass_dyson', 'change', { fan: 'living_room', problems: ['filter_replacement'] });
     await row('Replace filter').waitFor({ timeout: 4000 }); is('warning appears', true, true);
+    const names = () => dialog.locator('.row:visible .name').allTextContents(); const change = async (more) => { await home.call('hass_dyson', 'change', { fan: 'living_room', ...more }); await page.waitForTimeout(700); };
+    const tile = () => page.locator('dyson-tile .state').first().textContent();
+    await change({ problems: ['filter_replacement', 'fault_fltr', 'fault_wifi', 'fault_etwd', 'fault_cldu', 'fault_tnkp', 'fault_tnke', 'fault_mflr', 'product_error'], errors: { tnke: 'FAIL' } });
+    is('all problems, most urgent first', (await names()).slice(0, 7).join(), 'Motor fault,Water tank empty,Check water tank,Clean humidifier,Humidifier needs maintenance,Replace filter,Wi-Fi problem');
+    const badge = page.locator('dyson-tile .badge').first();
+    is('the tile names the first', (await tile()).endsWith('Motor fault'), true); is('the badge counts them', await badge.textContent(), '7');
+    await change({ problems: ['product_error'], errors: { prot: 'FAIL', tnke: 'FAIL' } });
+    is('a fault without a name', await row('Device fault').locator('.state').textContent(), 'prot');
+    await change({ problems: ['fault_tnke'], errors: {} }); is('one problem has no count', await badge.textContent() + await badge.locator('ha-icon').isVisible(), 'true');
+    await change({ problems: [] }); is('no problem left', (await names())[0], 'Turns off in 1 hr'); is('no badge', await badge.isVisible(), false);
+  });
+  await step('timer', async () => {
+    await home.call('hass_dyson', 'change', { fan: 'living_room', number: { sleep_timer: [44, 0, 540, 15, 'min'] } });
+    await row('Turns off in 44 min').waitFor({ timeout: 4000 }); is('the time left counts down', true, true);
+    await open('Turns off in 44 min'); await choose('Turn off after', 'Off'); await expect('timer off', 'number.living_room_sleep_timer', null, '0.0');
+    await back(); await page.waitForTimeout(500); is('no timer row', await dialog.locator('.name:visible', { hasText: 'Turns off' }).count(), 0);
+  });
+  await step('carbon filter', async () => {
+    await page.goto(`${home.URL}/test-rooms/attic`); await page.locator('dyson-tile ha-tile-info').first().waitFor({ timeout: 20000 }); await page.waitForTimeout(1000);
+    is('carbon filter counts', (await page.locator('dyson-tile .state').first().textContent()).endsWith('Water tank empty'), true); is('badge with three', await page.locator('dyson-tile .badge').first().textContent(), '3');
+    await page.locator('dyson-tile .row > .background').first().click({ position: { x: 100, y: 28 } });
+    await row('Replace carbon filter').waitFor({ timeout: 8000 });
+    is('each filter with its own value', [await row('Replace filter').locator('.state').textContent(), await row('Replace carbon filter').locator('.state').textContent()].join(), '1% left,8% left');
   });
   await step('editor', async () => {
     await page.setViewportSize({ width: 1200, height: 1700 });

@@ -11,7 +11,7 @@ DOMAIN = "hass_dyson"
 UPDATED = "pretend_dyson_updated"
 PLATFORMS = ["fan", "humidifier", "select", "number", "switch", "sensor", "binary_sensor", "update", "button"]
 
-FAULTS = ("aqs", "fltr", "hflr", "mflr", "tnke", "wifi")
+FAULTS = ("aqs", "fltr", "hflr", "mflr", "tnke", "tnkp", "cldu", "etwd", "pwr", "wifi", "sys")
 
 
 def purifier(name, on=True, speed=40, **more):
@@ -23,7 +23,7 @@ def purifier(name, on=True, speed=40, **more):
         "switch": {"night_mode": False, "continuous_monitoring": True, "firmware_auto_update": False},
         "sensor": {"p25r": 4, "p10r": 6, "voc": 0.019, "no2": 12, "hcho": 0.002, "aqi": 33, "aqi_category": "good", "dominant_pollutant": "VOC",
                    "hepa_filter_life": 64, "connection_status": "local", "wifi_signal": -56, "temperature": 20.2, "humidity": 50},
-        "problems": [],
+        "problems": [], "errors": {},
     }
     for key, value in more.items():
         if isinstance(value, dict) and isinstance(fan.get(key), dict):
@@ -46,7 +46,7 @@ FANS = {
     "office": purifier("Office Dyson", speed=None, mode="auto", switch={"night_mode": True}, number={"sleep_timer": [105, 0, 540, 15, "min"]}, select={"oscillation_mode": ["custom", ["45°", "90°", "180°", "350°", "custom"]]}),
     # A long name, a filter to replace and a fault.
     "attic": purifier("Dyson in the small room under the roof", problems=["filter_replacement", "fault_tnke"],
-                      sensor={"hepa_filter_life": 1, "carbon_filter_life": 18, "aqi": 170, "aqi_category": "very_poor", "p10r": 140, "voc": 0.3, "dominant_pollutant": "VOC"}),
+                      sensor={"hepa_filter_life": 1, "carbon_filter_life": 8, "aqi": 170, "aqi_category": "very_poor", "p10r": 140, "voc": 0.3, "dominant_pollutant": "VOC"}),
     "cellar": purifier("Cellar Dyson", available=False),
     # A small one: it only blows and turns.
     "desk": purifier("Desk Dyson", modes=[], mode=None, direction=None, small=True,

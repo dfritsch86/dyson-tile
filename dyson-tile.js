@@ -47,6 +47,28 @@
     { id: 'co2', keys: ['co2'], name: 'CO₂', icon: 'mdi:molecule-co2', limits: [441, 941, 1241, 1541, 3051] },
   ];
 
+  // The faults that the integration reports, most urgent first, with its icons. It has no clear words for them.
+  const FAULTS = [
+    { codes: ['sys'], icon: 'mdi:alert-circle' },
+    { codes: ['pwr'], icon: 'mdi:power-plug-off' },
+    { codes: ['mflr'], icon: 'mdi:fan-alert' },
+    { codes: ['product_error'], text: 'sys', icon: 'mdi:alert-circle' },
+    { codes: ['tnke'], icon: 'mdi:water-off' },
+    { codes: ['tnkp'], icon: 'mdi:water-alert' },
+    { codes: ['cldu'], icon: 'mdi:spray-bottle' },
+    { codes: ['etwd'], icon: 'mdi:wrench' },
+    { codes: ['filter_replacement'], icon: 'mdi:air-filter' },
+    { codes: ['carbon_filter'], icon: 'mdi:air-filter' },
+    { codes: ['fltr', 'hflr'], text: 'filter', icon: 'mdi:air-filter' },
+    { codes: ['cflr'], text: 'carbon', icon: 'mdi:air-filter' },
+    { codes: ['aqs'], icon: 'mdi:air-purifier-off' },
+    { codes: ['temp'], icon: 'mdi:thermometer-alert' },
+    { codes: ['humi'], icon: 'mdi:water-alert' },
+    { codes: ['wifi'], icon: 'mdi:wifi-off' },
+  ];
+  // From here on, the integration asks for a new HEPA filter. It says nothing about the carbon filter.
+  const FILTER_LOW = 10;
+
   // The words Home Assistant and the integration have no translation for. Everything else comes from them.
   const TEXT = {
     en: { modes: { auto: 'Auto', manual: 'Manual', normal: 'Manual', heat: 'Heat' }, waters: { soft: 'Soft', medium: 'Medium', hard: 'Hard' },
@@ -55,6 +77,8 @@
       humidifier: 'Humidifier', target: 'Target humidity', automatic: 'automatic', hardness: 'Water hardness', cleaning: 'Next cleaning', cleaningLeft: 'Cleaning time left', settings: 'Settings', night: 'Night', nightMode: 'Night mode', timer: 'Turn off after', device: 'Device',
       filter: 'Filter', hepa: 'HEPA filter', carbon: 'Carbon filter', left: '{n} left', monitoring: 'Air monitoring when off', updates: 'Automatic updates', firmware: 'Firmware', upToDate: 'Up to date', update: 'Update available', connection: 'Connection', reconnect: 'Reconnect',
       index: 'Index {n}', mostly: 'mostly {s}', pollutants: 'Pollutants, last 24 hours', hcho: 'Formaldehyde', replace: 'Replace filter', lost: 'Not connected', off: 'Off',
+      offIn: 'Turns off in {n}', replaceCarbon: 'Replace carbon filter',
+      faults: { sys: 'Device fault', pwr: 'Power supply fault', mflr: 'Motor fault', tnke: 'Water tank empty', tnkp: 'Check water tank', cldu: 'Clean humidifier', etwd: 'Humidifier needs maintenance', aqs: 'Air quality sensor fault', temp: 'Temperature sensor fault', humi: 'Humidity sensor fault', wifi: 'Wi-Fi problem', filter: 'Check filter', carbon: 'Check carbon filter' },
       quality: ['Good', 'Fair', 'Poor', 'Very poor', 'Extremely poor', 'Severe'], airs: ['Good air', 'Fair air', 'Poor air', 'Very poor air', 'Extremely poor air', 'Severe air'],
       entity: 'Dyson fan or purifier', stateContent: 'State content', hideState: 'Hide state', cSpeed: 'Speed', cMode: 'Mode', cIndex: 'Air quality index', cFilter: 'Filter life', cChanged: 'Last changed', content: 'Default: speed and air quality. A problem takes the place of the air quality.',
       tap: 'Default: opens the pop-up', iconTap: 'Default: switches the Dyson on or off' },
@@ -64,6 +88,8 @@
       humidifier: 'Befeuchter', target: 'Zielfeuchte', automatic: 'automatisch', hardness: 'Wasserhärte', cleaning: 'Nächste Reinigung', cleaningLeft: 'Restzeit der Reinigung', settings: 'Einstellungen', night: 'Nacht', nightMode: 'Nachtmodus', timer: 'Ausschalten nach', device: 'Gerät',
       filter: 'Filter', hepa: 'HEPA-Filter', carbon: 'Aktivkohlefilter', left: 'noch {n}', monitoring: 'Luft messen, wenn aus', updates: 'Automatische Updates', firmware: 'Firmware', upToDate: 'Aktuell', update: 'Update verfügbar', connection: 'Verbindung', reconnect: 'Neu verbinden',
       index: 'Index {n}', mostly: 'vor allem {s}', pollutants: 'Schadstoffe, letzte 24 Stunden', hcho: 'Formaldehyd', replace: 'Filter wechseln', lost: 'Nicht verbunden', off: 'Aus',
+      offIn: 'Schaltet sich in {n} aus', replaceCarbon: 'Aktivkohlefilter wechseln',
+      faults: { sys: 'Gerätefehler', pwr: 'Fehler der Stromversorgung', mflr: 'Motorfehler', tnke: 'Wassertank leer', tnkp: 'Wassertank prüfen', cldu: 'Befeuchter reinigen', etwd: 'Befeuchter braucht Wartung', aqs: 'Fehler des Luftsensors', temp: 'Fehler des Temperatursensors', humi: 'Fehler des Feuchtesensors', wifi: 'WLAN-Problem', filter: 'Filter prüfen', carbon: 'Aktivkohlefilter prüfen' },
       quality: ['Gut', 'Mäßig', 'Schlecht', 'Sehr schlecht', 'Extrem schlecht', 'Gefährlich'], airs: ['Gute Luft', 'Mäßige Luft', 'Schlechte Luft', 'Sehr schlechte Luft', 'Extrem schlechte Luft', 'Gefährliche Luft'],
       entity: 'Dyson-Ventilator oder -Luftreiniger', stateContent: 'Statusinhalt', hideState: 'Status ausblenden', cSpeed: 'Geschwindigkeit', cMode: 'Modus', cIndex: 'Luftqualitätsindex', cFilter: 'Filterzustand', cChanged: 'Zuletzt geändert', content: 'Standard: Geschwindigkeit und Luftqualität. Ein Problem steht an der Stelle der Luftqualität.',
       tap: 'Standard: öffnet das Pop-up', iconTap: 'Standard: schaltet den Dyson ein oder aus' },
@@ -73,6 +99,8 @@
       humidifier: 'Humidificador', target: 'Humedad deseada', automatic: 'automática', hardness: 'Dureza del agua', cleaning: 'Próxima limpieza', cleaningLeft: 'Tiempo de limpieza restante', settings: 'Ajustes', night: 'Noche', nightMode: 'Modo nocturno', timer: 'Apagar después de', device: 'Dispositivo',
       filter: 'Filtro', hepa: 'Filtro HEPA', carbon: 'Filtro de carbón', left: 'queda {n}', monitoring: 'Medir el aire apagado', updates: 'Actualizaciones automáticas', firmware: 'Firmware', upToDate: 'Actualizado', update: 'Actualización disponible', connection: 'Conexión', reconnect: 'Reconectar',
       index: 'Índice {n}', mostly: 'sobre todo {s}', pollutants: 'Contaminantes, últimas 24 horas', hcho: 'Formaldehído', replace: 'Cambiar filtro', lost: 'Sin conexión', off: 'Apagado',
+      offIn: 'Se apaga en {n}', replaceCarbon: 'Cambiar filtro de carbón',
+      faults: { sys: 'Fallo del dispositivo', pwr: 'Fallo de alimentación', mflr: 'Fallo del motor', tnke: 'Depósito de agua vacío', tnkp: 'Revisar depósito de agua', cldu: 'Limpiar humidificador', etwd: 'El humidificador necesita mantenimiento', aqs: 'Fallo del sensor de aire', temp: 'Fallo del sensor de temperatura', humi: 'Fallo del sensor de humedad', wifi: 'Problema de wifi', filter: 'Revisar filtro', carbon: 'Revisar filtro de carbón' },
       quality: ['Buena', 'Aceptable', 'Mala', 'Muy mala', 'Extremadamente mala', 'Peligrosa'], airs: ['Aire bueno', 'Aire aceptable', 'Aire malo', 'Aire muy malo', 'Aire pésimo', 'Aire peligroso'],
       entity: 'Ventilador o purificador Dyson', stateContent: 'Contenido del estado', hideState: 'Ocultar estado', cSpeed: 'Velocidad', cMode: 'Modo', cIndex: 'Índice de calidad del aire', cFilter: 'Vida del filtro', cChanged: 'Último cambio', content: 'Por defecto: velocidad y calidad del aire. Un problema ocupa el lugar de la calidad del aire.',
       tap: 'Por defecto: abre la ventana', iconTap: 'Por defecto: enciende o apaga el Dyson' },
@@ -82,6 +110,8 @@
       humidifier: 'Humidificateur', target: 'Humidité cible', automatic: 'automatique', hardness: 'Dureté de l\'eau', cleaning: 'Prochain nettoyage', cleaningLeft: 'Nettoyage restant', settings: 'Paramètres', night: 'Nuit', nightMode: 'Mode nuit', timer: 'Éteindre après', device: 'Appareil',
       filter: 'Filtre', hepa: 'Filtre HEPA', carbon: 'Filtre à charbon', left: 'reste {n}', monitoring: 'Mesurer l\'air à l\'arrêt', updates: 'Mises à jour automatiques', firmware: 'Micrologiciel', upToDate: 'À jour', update: 'Mise à jour disponible', connection: 'Connexion', reconnect: 'Reconnecter',
       index: 'Indice {n}', mostly: 'surtout {s}', pollutants: 'Polluants, dernières 24 heures', hcho: 'Formaldéhyde', replace: 'Remplacer le filtre', lost: 'Non connecté', off: 'Éteint',
+      offIn: 'S\'éteint dans {n}', replaceCarbon: 'Remplacer le filtre à charbon',
+      faults: { sys: 'Défaut de l\'appareil', pwr: 'Défaut d\'alimentation', mflr: 'Défaut du moteur', tnke: 'Réservoir d\'eau vide', tnkp: 'Vérifier le réservoir d\'eau', cldu: 'Nettoyer l\'humidificateur', etwd: 'Entretien de l\'humidificateur requis', aqs: 'Défaut du capteur d\'air', temp: 'Défaut du capteur de température', humi: 'Défaut du capteur d\'humidité', wifi: 'Problème de Wi-Fi', filter: 'Vérifier le filtre', carbon: 'Vérifier le filtre à charbon' },
       quality: ['Bonne', 'Correcte', 'Mauvaise', 'Très mauvaise', 'Extrêmement mauvaise', 'Dangereuse'], airs: ['Air bon', 'Air correct', 'Air mauvais', 'Air très mauvais', 'Air extrêmement mauvais', 'Air dangereux'],
       entity: 'Ventilateur ou purificateur Dyson', stateContent: 'Contenu de l\'état', hideState: 'Masquer l\'état', cSpeed: 'Vitesse', cMode: 'Mode', cIndex: 'Indice de qualité de l\'air', cFilter: 'Durée de vie du filtre', cChanged: 'Dernière modification', content: 'Par défaut : vitesse et qualité de l\'air. Un problème prend la place de la qualité de l\'air.',
       tap: 'Par défaut : ouvre la fenêtre', iconTap: 'Par défaut : allume ou éteint le Dyson' },
@@ -91,6 +121,8 @@
       humidifier: 'Umidificatore', target: 'Umidità desiderata', automatic: 'automatica', hardness: 'Durezza dell\'acqua', cleaning: 'Prossima pulizia', cleaningLeft: 'Pulizia rimanente', settings: 'Impostazioni', night: 'Notte', nightMode: 'Modalità notte', timer: 'Spegni dopo', device: 'Dispositivo',
       filter: 'Filtro', hepa: 'Filtro HEPA', carbon: 'Filtro al carbone', left: 'resta {n}', monitoring: 'Misura l\'aria da spento', updates: 'Aggiornamenti automatici', firmware: 'Firmware', upToDate: 'Aggiornato', update: 'Aggiornamento disponibile', connection: 'Connessione', reconnect: 'Riconnetti',
       index: 'Indice {n}', mostly: 'soprattutto {s}', pollutants: 'Inquinanti, ultime 24 ore', hcho: 'Formaldeide', replace: 'Sostituisci filtro', lost: 'Non connesso', off: 'Spento',
+      offIn: 'Si spegne tra {n}', replaceCarbon: 'Sostituisci filtro al carbone',
+      faults: { sys: 'Guasto del dispositivo', pwr: 'Guasto dell\'alimentazione', mflr: 'Guasto del motore', tnke: 'Serbatoio dell\'acqua vuoto', tnkp: 'Controlla il serbatoio dell\'acqua', cldu: 'Pulisci l\'umidificatore', etwd: 'L\'umidificatore richiede manutenzione', aqs: 'Guasto del sensore dell\'aria', temp: 'Guasto del sensore di temperatura', humi: 'Guasto del sensore di umidità', wifi: 'Problema Wi-Fi', filter: 'Controlla il filtro', carbon: 'Controlla il filtro al carbone' },
       quality: ['Buona', 'Discreta', 'Scarsa', 'Molto scarsa', 'Pessima', 'Pericolosa'], airs: ['Aria buona', 'Aria discreta', 'Aria scarsa', 'Aria molto scarsa', 'Aria pessima', 'Aria pericolosa'],
       entity: 'Ventilatore o purificatore Dyson', stateContent: 'Contenuto dello stato', hideState: 'Nascondi stato', cSpeed: 'Velocità', cMode: 'Modalità', cIndex: 'Indice di qualità dell\'aria', cFilter: 'Durata del filtro', cChanged: 'Ultima modifica', content: 'Predefinito: velocità e qualità dell\'aria. Un problema prende il posto della qualità dell\'aria.',
       tap: 'Predefinito: apre la finestra', iconTap: 'Predefinito: accende o spegne il Dyson' },
@@ -100,6 +132,8 @@
       humidifier: 'Bevochtiger', target: 'Gewenste vochtigheid', automatic: 'automatisch', hardness: 'Waterhardheid', cleaning: 'Volgende reiniging', cleaningLeft: 'Resterende reiniging', settings: 'Instellingen', night: 'Nacht', nightMode: 'Nachtmodus', timer: 'Uitschakelen na', device: 'Apparaat',
       filter: 'Filter', hepa: 'HEPA-filter', carbon: 'Koolstoffilter', left: 'nog {n}', monitoring: 'Lucht meten als uit', updates: 'Automatische updates', firmware: 'Firmware', upToDate: 'Bijgewerkt', update: 'Update beschikbaar', connection: 'Verbinding', reconnect: 'Opnieuw verbinden',
       index: 'Index {n}', mostly: 'vooral {s}', pollutants: 'Vervuiling, laatste 24 uur', hcho: 'Formaldehyde', replace: 'Filter vervangen', lost: 'Niet verbonden', off: 'Uit',
+      offIn: 'Schakelt uit over {n}', replaceCarbon: 'Koolstoffilter vervangen',
+      faults: { sys: 'Apparaatfout', pwr: 'Fout in de voeding', mflr: 'Motorfout', tnke: 'Watertank leeg', tnkp: 'Watertank controleren', cldu: 'Bevochtiger reinigen', etwd: 'Bevochtiger heeft onderhoud nodig', aqs: 'Fout van de luchtsensor', temp: 'Fout van de temperatuursensor', humi: 'Fout van de vochtsensor', wifi: 'Wifi-probleem', filter: 'Filter controleren', carbon: 'Koolstoffilter controleren' },
       quality: ['Goed', 'Redelijk', 'Slecht', 'Zeer slecht', 'Extreem slecht', 'Gevaarlijk'], airs: ['Goede lucht', 'Redelijke lucht', 'Slechte lucht', 'Zeer slechte lucht', 'Extreem slechte lucht', 'Gevaarlijke lucht'],
       entity: 'Dyson-ventilator of -luchtreiniger', stateContent: 'Inhoud van de status', hideState: 'Status verbergen', cSpeed: 'Snelheid', cMode: 'Modus', cIndex: 'Luchtkwaliteitsindex', cFilter: 'Levensduur filter', cChanged: 'Laatst gewijzigd', content: 'Standaard: snelheid en luchtkwaliteit. Een probleem komt op de plaats van de luchtkwaliteit.',
       tap: 'Standaard: opent de pop-up', iconTap: 'Standaard: schakelt de Dyson in of uit' },
@@ -123,6 +157,49 @@
     const name = `--${value}-color`;
     if (/^[a-z-]+$/.test(value) && getComputedStyle(document.body).getPropertyValue(name).trim()) return `var(${name})`;
     return CSS.supports('color', value) ? value : undefined;
+  }
+
+  // All problems of a Dyson, most urgent first.
+  function readProblems({ hass, own, text, percent, filters, connection }) {
+    if (connection && connection.state === 'disconnected') return [{ st: connection, icon: 'mdi:close-network-outline', name: text.lost }];
+    const active = new Map();
+    for (const e of own) {
+      const st = hass.states[e.entity_id];
+      if (!e.entity_id.startsWith('binary_sensor.') || st.attributes.device_class !== 'problem' || !isOn(st)) continue;
+      // Some faults have no key for a translation, only their code.
+      active.set(st.attributes.fault_code || (e.translation_key || e.entity_id).replace(/^fault_/, ''), st);
+    }
+    const life = (key) => filters.find((filter) => filter.key === key);
+    const left = (filter) => (filter ? put(text.left, percent(filter.value)) : '');
+    const carbon = life('carbon');
+    if (carbon && carbon.value <= FILTER_LOW) active.set('carbon_filter', carbon.st);
+    // The same thing said twice.
+    if (active.has('filter_replacement')) { active.delete('fltr'); active.delete('hflr'); }
+    if (active.has('carbon_filter')) active.delete('cflr');
+    // This one sums up all faults, so it only matters for those without a sensor of their own.
+    const errors = active.has('product_error') && active.get('product_error').attributes.errors;
+    const unnamed = errors && Object.keys(errors).filter((code) => !own.some((e) => hass.states[e.entity_id].attributes.fault_code === code || e.translation_key === `fault_${code}`));
+    if (unnamed && !unnamed.length) active.delete('product_error');
+
+    const found = [];
+    for (const { codes, text: key, icon } of FAULTS) {
+      const code = codes.find((one) => active.has(one));
+      if (!code) continue;
+      const st = active.get(code);
+      if (code === 'filter_replacement') found.push({ st, icon, name: text.replace, state: left(life('hepa')) });
+      else if (code === 'carbon_filter') found.push({ st, icon, name: text.replaceCarbon, state: left(carbon) });
+      else found.push({ st, icon, name: text.faults[key || code], state: code === 'product_error' && unnamed ? unnamed.join(', ') : '' });
+      for (const one of codes) active.delete(one);
+    }
+    // Any that a later version of the integration adds.
+    for (const st of active.values()) found.push({ st, icon: 'mdi:alert-circle', name: hass.formatEntityName(st, { type: 'entity' }) || st.entity_id });
+    return found;
+  }
+
+  // "1 hr 45 min"
+  function formatMinutes(minutes, language) {
+    const unit = (value, name) => formatNumber(value, language, { style: 'unit', unit: name, unitDisplay: 'short' });
+    return [minutes >= 60 && unit(Math.floor(minutes / 60), 'hour'), minutes % 60 && unit(minutes % 60, 'minute')].filter(Boolean).join(' ');
   }
 
   // Everything the card shows, from the fan alone: the other entities belong to the same device. The integration
@@ -152,19 +229,9 @@
     air.color = at < 0 ? OFF : AIR_COLORS[at];
 
     const filters = [['hepa', find('sensor', 'hepa_filter_life', 'filter_life')], ['carbon', find('sensor', 'carbon_filter_life')]]
-      .filter(([, st]) => st && numberOf(st) !== undefined).map(([key, st]) => ({ name: text[key], st, value: numberOf(st) }));
+      .filter(([, st]) => st && numberOf(st) !== undefined).map(([key, st]) => ({ key, name: text[key], st, value: numberOf(st) }));
     const connection = find('sensor', 'connection_status');
-    const nameOf = (st) => hass.formatEntityName(st, { type: 'entity' }) || st.attributes.friendly_name || st.entity_id;
-    const problems = [];
-    if (connection && connection.state === 'disconnected') problems.push({ st: connection, icon: 'mdi:close-network-outline', name: text.lost });
-    for (const e of own) {
-      const st = states[e.entity_id];
-      if (!e.entity_id.startsWith('binary_sensor.') || st.attributes.device_class !== 'problem' || !isOn(st)) continue;
-      if (e.translation_key === 'filter_replacement') {
-        const lowest = Math.min(...filters.map((f) => f.value));
-        problems.push({ st, icon: 'mdi:air-filter', name: text.replace, state: filters.length ? put(text.left, percent(lowest)) : '' });
-      } else problems.push({ st, icon: 'mdi:alert-circle', name: nameOf(st).replace(/^Fault /, '') });
-    }
+    const problems = readProblems({ hass, own, text, percent, filters, connection });
 
     const on = isOn(fan);
     const speed = on ? fan.attributes.percentage : undefined;
@@ -299,8 +366,9 @@
     .symbol { position: relative; display: flex; flex: none; }
     ha-tile-icon { --tile-icon-color: var(--tile-color); position: relative; padding: 6px; margin: -6px; }
     ha-tile-info { position: relative; min-width: 0; }
-    [slot=secondary][hidden], .badge[hidden], .row[hidden], .graph[hidden], .air-graph[hidden], .air-graph [hidden] { display: none; }
+    [slot=secondary][hidden], .badge[hidden], .badge [hidden], .row[hidden], .graph[hidden], .air-graph[hidden], .air-graph [hidden] { display: none; }
     /* The size and place of the badge on Home Assistant's own tile. */
+    .badge span { font-size: 11px; font-weight: 700; line-height: 16px; }
     .badge { position: absolute; top: -3px; inset-inline-end: -3px; width: 16px; height: 16px; border-radius: 50%; background: ${RED}; color: #fff;
       display: flex; align-items: center; justify-content: center; --mdc-icon-size: 12px; }
     /* On the tile, sizes count from the outer edge of the card, whatever the width of the theme's border. */
@@ -783,7 +851,7 @@
         runPresses(this.icon, onIcon || {});
         this.icon.append(this.symbol = el('ha-state-icon', '', { slot: 'icon' }));
         this.badge = el('div', 'badge', { hidden: true });
-        this.badge.append(el('ha-icon', '', { icon: 'mdi:exclamation-thick' }));
+        this.badge.append(this.mark = el('ha-icon', '', { icon: 'mdi:exclamation-thick' }), this.count = el('span'));
         const box = el('div', 'symbol');
         box.append(this.icon, this.badge);
         content.append(box);
@@ -817,7 +885,10 @@
         this.symbol.stateObj = v.entity;
         this.symbol.hass = v.hass;
         this.icon.accessibleLabel = v.iconLabel || v.name;
+        // The number of problems, if there are several.
         this.badge.hidden = !v.badge;
+        this.mark.hidden = v.badge > 1;
+        this.count.textContent = v.badge > 1 ? v.badge : '';
       }
       if (this.control) this.control.update({ name: v.name, hass: v.hass, ...v.control });
       if (v.value !== undefined) {
@@ -966,8 +1037,13 @@
       const has = (flag) => (d.fan.attributes.supported_features & flag) !== 0;
       const SPEED = 1; const OSCILLATE = 2; const DIRECTION = 4; const PRESET = 8;
       // One row for each problem that can come up while the pop-up is open.
-      const problems = [0, 1, 2].map((i) => this._row({ onInfo: { tap: () => this._openDetails(this._d.problems[i].st.entity_id) } },
+      const problems = Array.from({ length: FAULTS.length + 1 }, (_, i) => this._row({ onInfo: { tap: () => this._openDetails(this._d.problems[i].st.entity_id) } },
         (now) => { const p = now.problems[i]; return p ? { name: p.name, state: p.state, icon: p.icon, color: RED } : { name: '', hidden: true }; }));
+      const settings = (now) => this._settingsPage(now);
+      const timer = d.timer && this._link(text.settings, settings, (now) => {
+        const left = numberOf(now.timer);
+        return { name: put(text.offIn, formatMinutes(left || 0, now.language)), icon: 'mdi:timer-outline', hidden: !now.on || !left };
+      });
       const links = [];
       if (d.air.category || d.air.pollutants.length) {
         links.push(this._link(text.air, (now) => this._airPage(now), (now) => ({
@@ -988,12 +1064,11 @@
           state: [now.hass.formatEntityState(now.humidifier), isOn(now.humidifier) && now.percent(now.humidifier.attributes.humidity)],
         })));
       }
-      links.push(this._link(text.settings, (now) => this._settingsPage(now), (now) => ({
+      links.push(this._link(text.settings, settings, (now) => ({
         name: text.settings, icon: 'mdi:cog', color: 'var(--secondary-text-color)',
-        state: [isOn(now.night) && text.nightMode, numberOf(now.timer) > 0 && `${text.timer} ${now.hass.formatEntityState(now.timer)}`,
-          now.filters.length && `${text.filter} ${now.percent(Math.min(...now.filters.map((f) => f.value)))}`],
+        state: [isOn(now.night) && text.nightMode, now.filters.length && `${text.filter} ${now.percent(Math.min(...now.filters.map((f) => f.value)))}`],
       })));
-      return { rows: [...problems, has(SPEED) && this._speedRow(), has(PRESET) && this._modeRow(), (has(OSCILLATE) || d.oscillation) && this._oscillationRow(), has(DIRECTION) && this._directionRow(),
+      return { rows: [...problems, timer, has(SPEED) && this._speedRow(), has(PRESET) && this._modeRow(), (has(OSCILLATE) || d.oscillation) && this._oscillationRow(), has(DIRECTION) && this._directionRow(),
         { root: el('hr') }, ...links].filter(Boolean) };
     }
 
@@ -1083,12 +1158,10 @@
         const id = d.timer.entity_id;
         night.push(this._line(id, new Menu((value) => this._call('number', 'set_value', { entity_id: id, value: Number(value) })), (now) => {
           const left = numberOf(now.timer) || 0;
-          const unit = (value, name) => formatNumber(value, now.language, { style: 'unit', unit: name, unitDisplay: 'short' });
-          const length = (minutes) => [minutes >= 60 && unit(Math.floor(minutes / 60), 'hour'), minutes % 60 && unit(minutes % 60, 'minute')].filter(Boolean).join(' ');
           // While it runs, the time that is left is one more entry.
           const times = [...new Set([15, 30, 60, 120, 240, 480, ...(left ? [left] : [])])].sort((a, b) => a - b);
           return { name: text.timer, control: { value: String(left), gone: isGone(now.timer), options: [{ value: '0', label: text.off },
-            ...times.map((minutes) => ({ value: String(minutes), label: length(minutes) }))] } };
+            ...times.map((minutes) => ({ value: String(minutes), label: formatMinutes(minutes, now.language) }))] } };
         }));
       }
       if (night.length) list.push(this._title(text.night), ...night);
@@ -1278,7 +1351,7 @@
         hass: this._hass, entity: d.fan, name: d.name, icon: this._config.icon, color: d.on ? d.color : OFF,
         iconLabel: this._hass.localize('ui.card.tile.icon_toggle', { name: d.name }) || d.name,
         state: this._config.hide_state ? undefined : stateContent(d, this._config),
-        badge: !d.gone && d.problems.length > 0,
+        badge: d.gone ? 0 : d.problems.length,
       });
       // For the frame of the card and the features below the row.
       this._card.style.setProperty('--color', d.on ? d.color : OFF);
