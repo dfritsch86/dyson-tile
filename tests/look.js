@@ -10,6 +10,7 @@ const SHEETS = {
   '3-more': [['living_room', ['Humidifier']], ['living_room', ['Settings']], ['office', ['Settings']]],
   '4-states': [['bedroom', []], ['cellar', []], ['attic', []], ['desk', []]],
   '5-dark': [['living_room', [], 'dark'], ['attic', ['Very poor air'], 'dark'], ['living_room', ['Settings'], 'dark']],
+  '7-air': [['living_room', ['Good air']], ['living_room', ['Good air'], 'dark'], ['living_room', ['Gute Luft'], 'light', 'de']],
   '6-german': [['attic', [], 'light', 'de'], ['living_room', ['Befeuchter'], 'light', 'de'], ['office', ['Einstellungen'], 'light', 'de']],
 };
 
@@ -37,6 +38,7 @@ const SHEETS = {
       await page.goto(`${home.URL}/test-rooms/${view}`);
       await page.locator('dyson-tile ha-tile-info').first().waitFor({ timeout: 15000 });
       if (clicks && view !== 'tiles') {
+        await page.evaluate(require('./day.js'));
         await page.waitForTimeout(500);
         await page.locator('dyson-tile .background').first().click({ position: { x: 100, y: 28 } });
         await page.locator('dyson-tile-dialog .page').first().waitFor({ timeout: 8000 });
@@ -44,6 +46,8 @@ const SHEETS = {
         for (const name of clicks) await page.locator('dyson-tile-dialog').getByRole('button', { name }).first().click({ timeout: 5000 });
       }
       await page.waitForTimeout(2200);
+      const graph = page.locator('dyson-tile-dialog .air-graph');
+      if (clicks && await graph.count()) { const box = await graph.boundingBox(); await page.mouse.move(box.x + box.width * 0.56, box.y + 40); }
       return (await page.screenshot()).toString('base64');
     } finally {
       await context.close();

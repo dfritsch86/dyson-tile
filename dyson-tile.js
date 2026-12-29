@@ -22,6 +22,9 @@
   const isOn = (st) => !!st && st.state === 'on';
   const numberOf = (st) => (isKnown(st) && Number.isFinite(Number(st.state)) ? Number(st.state) : undefined);
 
+  // How many of the limits a value has reached.
+  const levelOf = (value, limits) => limits.filter((limit) => value >= limit).length;
+
   const OFF = 'var(--state-inactive-color, #9e9e9e)';
   const FAN = 'var(--state-fan-active-color, var(--cyan-color, #00bcd4))';
   const WATER = 'var(--blue-color, #2196f3)';
@@ -32,6 +35,7 @@
   const AIR_COLORS = ['var(--green-color, #4caf50)', 'var(--yellow-color, #ffeb3b)', 'var(--orange-color, #ff9800)', RED, '#8b1a1a',
     'var(--purple-color, #926bc7)'];
   // Where each category starts, as in the integration (const.py). It measures VOC in thousandths of what it shows.
+  const INDEX_LIMITS = [51, 101, 151, 201, 301];
   const POLLUTANTS = [
     { id: 'pm25', keys: ['p25r', 'pm25', 'pact'], name: 'PM2.5', icon: 'mdi:blur', limits: [36, 54, 71, 151, 251] },
     { id: 'pm10', keys: ['p10r', 'pm10'], name: 'PM10', icon: 'mdi:blur-linear', limits: [51, 76, 101, 351, 421] },
@@ -136,10 +140,9 @@
     const language = hass.locale ? hass.locale.language : hass.language;
     const text = textFor(language);
     const percent = (value) => formatNumber(value / 100, language, { style: 'percent' });
-    const level = (value, limits) => { const i = limits.findIndex((limit) => value < limit); return i < 0 ? limits.length : i; };
 
     const pollutants = POLLUTANTS.map((p) => ({ ...p, name: p.name || text[p.text], st: find('sensor', ...p.keys) })).filter((p) => p.st)
-      .map((p) => { const value = numberOf(p.st); return { ...p, value, level: value === undefined ? undefined : level(value, p.limits) }; });
+      .map((p) => { const value = numberOf(p.st); return { ...p, value, level: value === undefined ? undefined : levelOf(value, p.limits) }; });
     const category = find('sensor', 'aqi_category');
     const index = find('sensor', 'aqi');
     const at = category ? CATEGORIES.indexOf(category.state) : -1;
@@ -290,7 +293,7 @@
     .symbol { position: relative; display: flex; flex: none; }
     ha-tile-icon { --tile-icon-color: var(--tile-color); position: relative; padding: 6px; margin: -6px; }
     ha-tile-info { position: relative; min-width: 0; }
-    [slot=secondary][hidden], .badge[hidden], .row[hidden], .graph[hidden] { display: none; }
+    [slot=secondary][hidden], .badge[hidden], .row[hidden], .graph[hidden], .air-graph[hidden], .air-graph [hidden] { display: none; }
     /* The size and place of the badge on Home Assistant's own tile. */
     .badge { position: absolute; top: -3px; inset-inline-end: -3px; width: 16px; height: 16px; border-radius: 50%; background: ${RED}; color: #fff;
       display: flex; align-items: center; justify-content: center; --mdc-icon-size: 12px; }
@@ -321,7 +324,16 @@
     .arrow { position: relative; flex: none; color: var(--secondary-text-color); pointer-events: none; }
     .arrow:dir(rtl) { transform: scaleX(-1); }
     .graph { position: relative; flex: none; width: calc(50% - 38px); pointer-events: none; --feature-height: 36px; --feature-color: var(--color); }
-    .graph.big { display: block; width: 100%; height: 96px; --feature-height: 96px; }
+    /* Sideways movements belong to the graph, up and down still scrolls. Time runs to the right in every language. */
+    .air-graph { position: relative; height: 96px; direction: ltr; touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none;
+      -webkit-touch-callout: none; border-radius: 4px; }
+    .air-graph:focus { outline: none; }
+    .air-graph:focus-visible { box-shadow: 0 0 0 2px var(--divider-color); }
+    .air-graph svg { display: block; width: 100%; height: 96px; }
+    .air-graph polyline { fill: none; stroke: url(#air); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .air-graph polygon { fill: url(#air); opacity: .18; }
+    .air-graph .line { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -.5px; background: var(--secondary-text-color); pointer-events: none; }
+    .air-graph .dot { position: absolute; width: 8px; height: 8px; margin: -6px 0 0 -6px; border: 2px solid var(--card-background-color, #fff); border-radius: 50%; pointer-events: none; }
     ha-control-slider, ha-control-select, ha-control-select-menu, ha-control-switch { display: block; width: 100%; }
     ha-control-slider { --control-slider-color: var(--color); --control-slider-background: var(--color); --control-slider-background-opacity: .2;
       --control-slider-thickness: 36px; --control-slider-border-radius: 12px; }
@@ -386,6 +398,22 @@
     }
   }
 
+  // The value under a finger, with the look of that of Home Assistant's slider.
+  class Bubble {
+    constructor() { this.root = el('div', 'bubble', { popover: 'manual', ariaHidden: 'true' }); }
+
+    show(x, y, text) {
+      if (!this.root.isConnected) return;
+      this.root.textContent = text;
+      if (!this.root.matches(':popover-open')) this.root.showPopover();
+      const half = this.root.offsetWidth / 2 + 4;
+      this.root.style.left = `${clamp(x, half, window.innerWidth - half)}px`;
+      this.root.style.top = `${y - 4}px`;
+    }
+
+    hide() { if (this.root.matches(':popover-open')) this.root.hidePopover(); }
+  }
+
   // Home Assistant's slider. A scrolling area, like that of a pop-up, cuts off the slider's own bubble with the value,
   // so this one is a popover, which is drawn above everything.
   class Slider extends Control {
@@ -393,40 +421,34 @@
       super(onChange);
       this.format = format;
       this.node = el('ha-control-slider', '', { tooltipMode: 'never' });
-      this.bubble = el('div', 'bubble', { popover: 'manual', ariaHidden: 'true' });
-      this.root.append(this.node, this.bubble);
+      this.bubble = new Bubble();
+      this.root.append(this.node, this.bubble.root);
       this.node.addEventListener('slider-moved', (ev) => {
         const { value } = ev.detail;
         this.moving = value !== undefined;
         if (this.moving) this._showBubble(value);
         else {
-          this._hideBubble();
+          this.bubble.hide();
           // Nothing chosen: the movement was canceled.
           queueMicrotask(() => { if (!this.moving && this.last) this.update(this.last); });
         }
       });
       this.node.addEventListener('value-changed', (ev) => {
         this.moving = false;
-        this._hideBubble();
+        this.bubble.hide();
         const value = Number(ev.detail.value);
         if (Number.isFinite(value)) this.choose(value);
       });
     }
 
     _showBubble(value) {
-      if (!this.root.isConnected) return;
       const { min, max } = this.node;
       const box = this.node.getBoundingClientRect();
       const handle = box.height / 4 + 4;
       const part = (clamp(value, min, max) - min) / (max - min);
       const x = handle / 2 + (getComputedStyle(this.root).direction === 'rtl' ? 1 - part : part) * (box.width - handle);
-      this.bubble.style.left = `${box.left + x}px`;
-      this.bubble.style.top = `${box.top - 4}px`;
-      this.bubble.textContent = this.format(Math.round(value));
-      if (!this.bubble.matches(':popover-open')) this.bubble.showPopover();
+      this.bubble.show(box.left + x, box.top, this.format(Math.round(value)));
     }
-
-    _hideBubble() { if (this.bubble.matches(':popover-open')) this.bubble.hidePopover(); }
 
     show(value, { min, max, step }) {
       Object.assign(this.node, { min, max, step, showHandle: value !== undefined });
@@ -502,12 +524,125 @@
 
   // Home Assistant's graph of the last 24 hours, from its own tile.
   class Graph {
-    constructor(big) { this.root = el('hui-card-features', `graph${big ? ' big' : ''}`, { position: 'inline', features: [{ type: 'trend-graph', hours_to_show: 24 }] }); }
+    constructor() { this.root = el('hui-card-features', 'graph', { position: 'inline', features: [{ type: 'trend-graph', hours_to_show: 24 }] }); }
 
     update({ hass, id }) {
       this.root.hidden = isGone(hass.states[id]);
       this.root.hass = hass;
       if (!this.root.context || this.root.context.entity_id !== id) this.root.context = { entity_id: id };
+    }
+  }
+
+  // The air quality index of the last 24 hours. Home Assistant's own small graph has one color and no values to look up.
+  // This one has the color of the air quality at each moment, and shows the values under a finger or mouse.
+  const DAY = 24 * 60 * 60 * 1000;
+  const STEPS = 288; // One point for every five minutes.
+  const HEIGHT = 96;
+  class AirGraph {
+    constructor() {
+      this.root = el('div', 'air-graph', { tabIndex: 0, role: 'slider', ariaValueMin: '0', ariaValueMax: String(STEPS - 1) });
+      this.bubble = new Bubble();
+      this.drawing = el('div');
+      this.root.append(this.drawing, this.line = el('div', 'line', { hidden: true }), this.dot = el('div', 'dot', { hidden: true }), this.bubble.root);
+      const follow = (ev) => {
+        const { left, width } = this.root.getBoundingClientRect();
+        this._point(Math.round(((ev.clientX - left) / width) * (STEPS - 1)));
+      };
+      this.root.addEventListener('pointerdown', follow);
+      this.root.addEventListener('pointermove', follow);
+      for (const type of ['pointerleave', 'pointercancel', 'blur']) this.root.addEventListener(type, () => this._point());
+      this.root.addEventListener('keydown', (ev) => {
+        const step = { ArrowLeft: -1, ArrowRight: 1, PageDown: -12, PageUp: 12, Home: -STEPS, End: STEPS }[ev.key];
+        if (!step) return;
+        ev.preventDefault();
+        this._point((this.at === undefined ? STEPS - 1 : this.at) + step);
+      });
+    }
+
+    update(d) {
+      this.d = d;
+      const { hass, text, air: { index } } = d;
+      this.root.ariaLabel = text.air;
+      if (!this.states) {
+        this.states = [];
+        const now = Date.now();
+        hass.callWS({ type: 'history/history_during_period', start_time: new Date(now - DAY).toISOString(), end_time: new Date(now).toISOString(),
+          entity_ids: [index.entity_id], minimal_response: true, no_attributes: true, significant_changes_only: false }).then((found) => {
+          const old = (found[index.entity_id] || []).map(({ s: state, lu, lc }) => ({ time: (lu || lc) * 1000, value: Number.parseFloat(state) }));
+          this.states = [...old, ...this.states.filter(({ time }) => !old.length || time > old[old.length - 1].time)];
+          this._draw();
+        }, () => { this.root.hidden = true; });
+      }
+      const time = Date.parse(index.last_updated);
+      const last = this.states[this.states.length - 1];
+      if (!last || time > last.time) this.states.push({ time, value: Number.parseFloat(index.state) });
+      this._draw();
+    }
+
+    // The average of each step. Undefined while the Dyson was not reachable.
+    _average() {
+      this.start = Date.now() - DAY;
+      const sums = Array.from({ length: STEPS }, () => [0, 0]);
+      this.states.forEach(({ time, value }, i) => {
+        if (!Number.isFinite(value)) return;
+        const from = Math.max(0, ((time - this.start) / DAY) * STEPS);
+        const to = i + 1 < this.states.length ? ((this.states[i + 1].time - this.start) / DAY) * STEPS : STEPS;
+        for (let step = Math.floor(from); step < Math.min(to, STEPS); step += 1) {
+          const part = Math.min(to, step + 1) - Math.max(from, step);
+          sums[step][0] += value * part;
+          sums[step][1] += part;
+        }
+      });
+      return sums.map(([sum, parts]) => (parts > 0 ? sum / parts : undefined));
+    }
+
+    _draw() {
+      this.values = this._average();
+      const known = this.values.filter((value) => value !== undefined);
+      if (!known.length) { this.drawing.replaceChildren(); return; }
+      const lowest = Math.min(...known);
+      // Without a least height, small changes of good air would look dramatic.
+      const range = Math.max(20, Math.max(...known) - lowest);
+      this.height = (value) => HEIGHT - 4 - ((value - lowest) / range) * (HEIGHT - 8);
+      // One part for each time without a gap.
+      const parts = [];
+      this.values.forEach((value, i) => {
+        if (value === undefined) return;
+        if (i === 0 || this.values[i - 1] === undefined) parts.push([]);
+        parts[parts.length - 1].push([i, this.height(value).toFixed(1)]);
+      });
+      // The colors change at fixed heights, so a gradient with hard edges does it.
+      const edges = [HEIGHT, ...INDEX_LIMITS.map((limit) => clamp(this.height(limit - 0.5), 0, HEIGHT)), 0];
+      const stops = AIR_COLORS.flatMap((color, i) => [edges[i], edges[i + 1]].map((y) => `<stop offset="${1 - y / HEIGHT}" style="stop-color: ${color}"/>`));
+      const shapes = parts.map((points) => {
+        const line = points.map((point) => point.join()).join(' ');
+        return `<polygon points="${points[0][0]},${HEIGHT} ${line} ${points[points.length - 1][0]},${HEIGHT}"/><polyline points="${line}"/>`;
+      });
+      this.drawing.innerHTML = `<svg viewBox="0 0 ${STEPS - 1} ${HEIGHT}" preserveAspectRatio="none" aria-hidden="true">
+        <linearGradient id="air" gradientUnits="userSpaceOnUse" x1="0" y1="${HEIGHT}" x2="0" y2="0">${stops.join('')}</linearGradient>${shapes.join('')}</svg>`;
+      if (this.at !== undefined) this._point(this.at);
+    }
+
+    // Shows one moment, or nothing.
+    _point(step) {
+      this.at = step === undefined || !this.values ? undefined : clamp(step, 0, STEPS - 1);
+      const value = this.at === undefined ? undefined : this.values[this.at];
+      this.line.hidden = this.dot.hidden = value === undefined;
+      if (value === undefined) { this.bubble.hide(); return; }
+      const { hass, text, language } = this.d;
+      const { time_format: format, time_zone: zone } = hass.locale;
+      const time = new Date(this.start + ((this.at + 0.5) / STEPS) * DAY).toLocaleTimeString(format === 'system' ? undefined : language, { hour: 'numeric', minute: '2-digit',
+        ...(['12', '24'].includes(format) && { hourCycle: format === '12' ? 'h12' : 'h23' }), ...(zone === 'server' && { timeZone: hass.config.time_zone }) });
+      const index = Math.round(value);
+      const level = levelOf(index, INDEX_LIMITS);
+      const { left, top, width } = this.root.getBoundingClientRect();
+      const x = (this.at / (STEPS - 1)) * width;
+      this.line.style.left = this.dot.style.left = `${x}px`;
+      this.dot.style.top = `${this.height(value)}px`;
+      this.dot.style.background = AIR_COLORS[level];
+      this.root.ariaValueNow = String(this.at);
+      this.root.ariaValueText = `${time} · ${put(text.index, formatNumber(index, language))} · ${text.quality[level]}`;
+      this.bubble.show(left + x, top, this.root.ariaValueText);
     }
   }
 
@@ -744,8 +879,8 @@
         })));
       }
       if (d.air.index) {
-        const graph = new Graph(true);
-        list.push({ root: graph.root, update: (now) => { graph.root.style.setProperty('--color', now.air.color); graph.update({ hass: now.hass, id: d.air.index.entity_id }); } });
+        const graph = new AirGraph();
+        list.push({ root: graph.root, update: (now) => graph.update(now) });
       }
       if (d.air.pollutants.length) {
         list.push(this._title(text.pollutants), ...d.air.pollutants.map(({ id, st }) => this._row(

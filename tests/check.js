@@ -59,6 +59,26 @@ const home = require('./home.js');
     is('sweep width', Number(await value('number.living_room_oscillation_angle_span')) !== 90, true);
     await back();
   });
+  await step('air graph', async () => {
+    await page.evaluate(require('./day.js'));
+    await open('Good air');
+    const graph = dialog.locator('.air-graph'); await graph.locator('svg').waitFor(); await page.waitForTimeout(600);
+    const bubble = graph.locator('.bubble');
+    const box = await graph.boundingBox(); const y = box.y + 50;
+    await page.mouse.move(box.x + box.width * 0.56, y); is('mouse over the peak', /^\d+:\d\d.* · Index 1[5-9]\d · Very poor$/.test(await bubble.textContent()), true);
+    await page.mouse.move(box.x + box.width * 0.4, y); is('mouse over good air', /Index \d\d · Good$/.test(await bubble.textContent()), true);
+    await page.mouse.move(box.x + box.width * 0.84, y); is('nothing in the gap', await bubble.isVisible(), false);
+    await page.mouse.move(5, 5);
+    const cdp = await context.newCDPSession(page);
+    const touch = (type, x, dy = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: box.x + box.width * x, y: y + dy }] });
+    await touch('touchStart', 0.3); for (let x = 0.32; x < 0.57; x += 0.02) await touch('touchMove', x, x * 10);
+    is('finger over the peak', /Very poor$/.test(await bubble.textContent()) && await bubble.isVisible(), true);
+    await page.screenshot({ path: `${process.env.TEST_OUTPUT}/finger.png` });
+    await touch('touchEnd'); await page.waitForTimeout(300); is('gone after lifting the finger', await bubble.isVisible(), false);
+    is('the pop-up is still open', await graph.isVisible(), true);
+    await graph.focus(); await page.keyboard.press('ArrowLeft'); is('arrow keys', await bubble.isVisible(), true);
+    await back();
+  });
   await step('humidifier', async () => {
     const H = 'humidifier.living_room';
     await open('Humidifier'); is('no cleaning time before a cleaning', await row('Cleaning time left').count(), 0);
