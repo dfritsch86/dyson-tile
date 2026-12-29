@@ -48,10 +48,12 @@ const home = require('./home.js');
   await step('oscillation', async () => {
     await choose('Oscillation', 'Off'); await expect('oscillation off', F, 'oscillating', false);
     await page.waitForTimeout(400);
-    await choose('Oscillation', '180°'); await expect('oscillation 180°', 'select.living_room_oscillation_mode', null, '180°');
+    await choose('Oscillation', '90°'); await expect('oscillation 90°', 'select.living_room_oscillation_mode', null, '90°');
     const W = 'number.living_room_oscillation_angle_span'; const shown = () => row('Oscillation').locator('ha-control-select-menu').evaluate((node) => node.value);
     await home.call('number', 'set_value', { entity_id: W, value: 140 }); await expect('a width of its own', 'select.living_room_oscillation_mode', null, 'custom'); await page.waitForTimeout(400);
-    await choose('Oscillation', '350°'); await expect('350° is the widest', W, null, '344'); await page.waitForTimeout(4600); is('and stays selected', await shown(), '350°');
+    const options = () => row('Oscillation').locator('ha-control-select-menu').evaluate((node) => node.options.map((o) => o.value).join());
+    is('only what the model can do', await options(), 'off,45°,90°,breeze,custom');
+    await home.call('number', 'set_value', { entity_id: W, value: 180 }); await expect('a width of 180°', 'select.living_room_oscillation_mode', null, '180°'); await page.waitForTimeout(400); is('is custom', await shown(), 'custom');
     await choose('Oscillation', '45°'); await expect('45° after it', 'select.living_room_oscillation_mode', null, '45°'); await page.waitForTimeout(4600); is('45° stays selected', await shown(), '45°');
     await row('Oscillation').locator('ha-tile-icon').click(); await expect('its icon stops it', F, 'oscillating', false);
   });
@@ -153,6 +155,11 @@ const home = require('./home.js');
     await page.locator('dyson-tile .row > .background').first().click({ position: { x: 100, y: 28 } });
     await row('Replace carbon filter').waitFor({ timeout: 8000 });
     is('each filter with its own value', [await row('Replace filter').locator('.state').textContent(), await row('Replace carbon filter').locator('.state').textContent()].join(), '1% left,8% left');
+  });
+  await step('other models', async () => {
+    await page.goto(`${home.URL}/test-rooms/office`); await page.locator('dyson-tile ha-tile-info').first().waitFor({ timeout: 20000 }); await page.waitForTimeout(1000);
+    await page.locator('dyson-tile .row > .background').first().click({ position: { x: 100, y: 28 } }); await row('Oscillation').waitFor({ timeout: 8000 });
+    await choose('Oscillation', '180°'); await expect('180° without a humidifier', 'select.office_oscillation_mode', null, '180°');
   });
   await step('editor', async () => {
     await page.setViewportSize({ width: 1200, height: 1700 });

@@ -266,10 +266,9 @@
   const hasOff = (oscillation) => !!oscillation && (oscillation.attributes.options || []).includes('off');
   const isMoving = (d) => (hasOff(d.oscillation) ? isKnown(d.oscillation) && d.oscillation.state !== 'off' : d.fan.attributes.oscillating === true);
 
-  // The models with a humidifier, which are those with Breeze, ignore these two presets of the integration (0.41).
-  // They can turn that far, but only when it is set as the width.
-  const WIDE = ['180°', '350°'];
-  const hasBreeze = (oscillation) => (oscillation.attributes.options || []).includes('breeze');
+  // The integration (0.41) offers these on all models, but those with Breeze ignore them, and Dyson's app does not have
+  // them there. Such a wide range can still be set as the width.
+  const NOT_WITH_BREEZE = ['180°', '350°'];
 
   // What the tile can say below its name. Anything else, such as an attribute, is left to Home Assistant.
   const STATE_CONTENT = { speed: 'cSpeed', air_quality: 'air', preset_mode: 'cMode', air_quality_index: 'cIndex', filter_life: 'cFilter', last_changed: 'cChanged' };
@@ -1012,18 +1011,17 @@
           (d) => ({ ...base(d), control: { value: isMoving(d), gone: d.gone } }));
       }
       const menu = new Menu((value) => {
-        const { width } = this._d;
         if (value === 'off' && !inList) oscillate(false);
-        else if (WIDE.includes(value) && hasBreeze(oscillation) && width) this._call('number', 'set_value', { entity_id: width.entity_id, value: parseInt(value, 10) });
         else this._call('select', 'select_option', { entity_id: oscillation.entity_id, option: value });
       });
       return this._row({ onIcon, control: menu }, (d) => {
         const { attributes } = d.oscillation;
-        // The widest range such a Dyson can do is a little less than 350°.
-        const state = d.oscillation.state === 'custom' && hasBreeze(d.oscillation) && numberOf(d.width) >= 340 ? '350°' : d.oscillation.state;
+        const missing = attributes.options.includes('breeze') ? NOT_WITH_BREEZE : [];
+        // The integration also reports a width of 180° as this preset.
+        const state = missing.includes(d.oscillation.state) ? 'custom' : d.oscillation.state;
         const label = (value) => (value === 'off' ? d.text.off : d.text.states[value] || d.hass.formatEntityState(d.oscillation, value));
         // "Custom" is only what the sliders have set, not something to choose.
-        const values = [...(inList ? [] : ['off']), ...attributes.options.filter((o) => o !== 'custom' || state === 'custom')];
+        const values = [...(inList ? [] : ['off']), ...attributes.options.filter((o) => !missing.includes(o) && (o !== 'custom' || state === 'custom'))];
         return { ...base(d), control: { value: isMoving(d) ? state : 'off', gone: d.gone || isGone(d.oscillation), options: values.map((value) => ({ value, label: label(value) })) } };
       });
     }
