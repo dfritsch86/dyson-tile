@@ -5,12 +5,12 @@ const path = require('path');
 const home = require('./home.js');
 
 const WIDTH = 412;
-const HEIGHT = 780;
+const HEIGHT = 620;
 const frames = path.join(process.env.TEST_OUTPUT || path.join(__dirname, 'output'), 'frames');
 
 (async () => {
   await home.setUp();
-  await home.fillGraphs();
+  await home.call('fan', 'set_direction', { entity_id: 'fan.living_room', direction: 'forward' });
   rmSync(frames, { recursive: true, force: true });
   mkdirSync(frames, { recursive: true });
   const browser = await chromium.launch({ channel: 'chromium', args: ['--force-device-scale-factor=2'] });
@@ -19,7 +19,7 @@ const frames = path.join(process.env.TEST_OUTPUT || path.join(__dirname, 'output
   // The size of a phone. With "viewport" above, the pictures would have half the resolution.
   const cdp = await context.newCDPSession(page);
   await cdp.send('Emulation.setDeviceMetricsOverride', { width: WIDTH, height: HEIGHT, deviceScaleFactor: 0, mobile: false });
-  await page.goto(`${home.URL}/test-rooms/demo`);
+  await page.goto(`${home.URL}/demo-home/home`);
   await page.locator('dyson-tile ha-control-slider .slider').first().waitFor();
   await page.waitForTimeout(2500);
 

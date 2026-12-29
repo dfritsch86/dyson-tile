@@ -1,0 +1,86 @@
+# Dyson Tile
+
+Control a Dyson fan or purifier from one small tile that looks like it belongs to Home Assistant. Switch it on or off, set its speed, see how good the air is, and tap its name for a pop-up with everything else. Pick the fan and you are done: the card finds the rest itself.
+
+<img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/demo.gif" width="309" alt="Setting the speed on the tile, opening the pop-up, choosing an oscillation, reading the air quality of the day with a finger, and aiming the Dyson">
+
+| Light | Dark |
+| --- | --- |
+| ![The pop-up with speed, mode, oscillation, direction and the topics below](https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/popup-light.png) | ![The pop-up in dark mode](https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/popup-dark.png) |
+
+- Follows your theme, in light and dark mode
+- Shows how good the air is, in words and colors, with a graph of the last 24 hours
+- Tells you when something needs attention, such as an empty water tank or a worn filter
+- Aims the Dyson with a picture from above, to the degree
+- Covers the humidifier, night mode, timer, filters and connection, as far as your model has them
+- Set up in the visual editor, no YAML needed
+- Needs no other custom card
+
+## Requirements
+
+- Home Assistant 2026.8 or newer (tested with 2026.12)
+- The [Dyson integration by cmgrayb](https://github.com/cmgrayb/hass-dyson) (`hass_dyson`, tested with 0.41). Other Dyson integrations do not work with this card.
+
+## Installation
+
+[![Open this repository in your Home Assistant.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=dfritsch86&repository=dyson-tile&category=plugin)
+
+Or by hand: open **Settings > Marketplace**, choose **Add from link** and enter `https://github.com/dfritsch86/dyson-tile`. Then install **Dyson Tile** and reload the page.
+
+## Usage
+
+Add a card to your dashboard, choose **Dyson Tile** and pick your Dyson. In YAML:
+
+```yaml
+type: custom:dyson-tile
+entity: fan.living_room
+```
+
+<img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/tiles.png" width="412" alt="Three tiles: a Dyson at 40 percent with good air, one that is off, and one in auto mode">
+
+| Option | Description |
+| --- | --- |
+| `entity` | **Required.** The fan of your Dyson |
+| `name` | A text, or a combination of entity, device, area and floor name |
+| `icon` | An icon instead of the fan's own |
+| `color` | A color such as `teal` or `#8855ff` (default: that of fans in your theme) |
+| `state_content` | What the tile says below the name, one or a list of: `speed`, `air_quality`, `preset_mode`, `air_quality_index`, `filter_life`, `last_changed`, or an attribute of the fan (default: `speed` and `air_quality`) |
+| `hide_state` | `true` leaves only the name |
+| `features` | The controls on the tile, those of Home Assistant's own tile: `fan-speed`, `fan-preset-modes`, `fan-oscillate`, `fan-direction`, `toggle` (default: the speed slider next to the name). `[]` for none |
+| `features_position` | `bottom`: all below the name. `inline`: the first one next to the name, the others below. Without `features`, the slider is `inline`; with them, the default is `bottom` |
+| `tap_action` | An [action](https://www.home-assistant.io/dashboards/actions/) for a tap on the name, instead of the pop-up |
+| `icon_tap_action` | An action for a tap on the icon, instead of switching the Dyson |
+| `hold_action`, `icon_hold_action` | An action for holding the name or the icon (default: none) |
+| `double_tap_action`, `icon_double_tap_action` | An action for a double tap on the name or the icon (default: none). With it, a single tap reacts a moment later |
+
+## The pop-up
+
+The most important controls come first. Air quality, aim and width, humidifier and settings have a page each, with an arrow back. Your model decides what is there.
+
+![The pages for air quality, aim and width, humidifier and settings](https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/pages.png)
+
+- **Details**: tap the name of a row for Home Assistant's own details of that entity, with its history.
+- **Air quality**: the graph takes the colors of Dyson's categories, from good to severe. Drag over it with a finger or the mouse to read the time, index and category.
+- **Aim and width**: the picture shows the Dyson from above, with the part of the room it blows into. Drag the sliders, or use − and + for single degrees. Hold a button to keep counting.
+- **Timer**: while it runs, the first page says when the Dyson turns off.
+
+## How it behaves
+
+- **Icon**: switches the Dyson on or off.
+- **Problems**: the most urgent one takes the place of the air quality on the tile, with a red badge. If there are several, the badge has their number, and the pop-up lists them all at the top. They are the faults that the integration reports, a filter with 10% or less, and a lost connection. For faults without a sensor of their own, enable the integration's sensor **Product Error**, which is off by default.
+- **Oscillation**: models with the Breeze mode offer 45°, 90° and Breeze, as in Dyson's app. The integration also lists 180° and 350° there, but these Dysons ignore them. Set a wider range with the sweep width; the menu then says "Custom".
+- **Humidifier in auto mode**: the Dyson chooses the target humidity itself, so its slider is locked. It is locked too while the humidifier is off.
+- **Speed as buttons**: Home Assistant shows them only where they have enough room, otherwise a slider. Put the feature below the name for that.
+- **Languages**: English, Dutch, French, German, Italian and Spanish. Other languages show the texts of the card in English.
+
+The first version was developed with a humidifier model. Does something look wrong with yours, for example the direction in the picture of aim and width? Please [open an issue](https://github.com/dfritsch86/dyson-tile/issues) and name the model.
+
+The card is built from Home Assistant's own elements: the icon, the name, the sliders, the menus, the features and the pop-up. That is why it looks and reacts like the tile card and follows your theme. They are not an official interface for custom cards, so an update of Home Assistant can require an update of this card.
+
+Every change is tested automatically in several versions of Home Assistant, see [tests](https://github.com/dfritsch86/dyson-tile/tree/main/tests). The [changelog](https://github.com/dfritsch86/dyson-tile/blob/main/CHANGELOG.md) lists what is new.
+
+This project is not connected with Dyson.
+
+## License
+
+MIT

@@ -12,9 +12,6 @@ const view = (path_, cards) => ({ title: path_, path: path_, type: 'sections', s
 const DASHBOARD = { views: [
   view('tiles', FANS.map((name) => card({ entity: `fan.${name}` }))),
   ...FANS.map((name) => view(name, [card({ entity: `fan.${name}` })])),
-  // For the pictures of the readme.
-  { ...view('demo', []), sections: [{ type: 'grid', cards: [{ type: 'heading', heading: 'Air at home', icon: 'mdi:air-filter' },
-    ...['living_room', 'bedroom', 'office'].map((name) => card({ entity: `fan.${name}`, name: { living_room: 'Living room', bedroom: 'Bedroom', office: 'Office' }[name] }))] }] },
   // Next to Home Assistant's own tile, and with other options.
   view('options', [
     card({ entity: 'fan.living_room', name: 'Same' }),
@@ -27,6 +24,11 @@ const DASHBOARD = { views: [
     card({ entity: 'fan.living_room', hide_state: true, tap_action: { action: 'more-info' } }),
   ]),
 ] };
+
+// For the pictures of the readme.
+const ROOMS = { living_room: 'Living room', bedroom: 'Bedroom', office: 'Office' };
+const DEMO = { views: [view('home', [{ type: 'heading', heading: 'Air at home', icon: 'mdi:air-filter' },
+  ...Object.entries(ROOMS).map(([id, name]) => card({ entity: `fan.${id}`, name }))])] };
 
 async function request(url, body, token) {
   const form = body instanceof URLSearchParams;
@@ -86,6 +88,8 @@ async function setUp() {
     { type: 'lovelace/resources/create', res_type: 'module', url: '/local/dyson-tile.js' },
     { type: 'lovelace/dashboards/create', url_path: 'test-rooms', title: 'Test rooms', mode: 'storage' },
     { type: 'lovelace/config/save', url_path: 'test-rooms', config: DASHBOARD },
+    { type: 'lovelace/dashboards/create', url_path: 'demo-home', title: 'Home', mode: 'storage' },
+    { type: 'lovelace/config/save', url_path: 'demo-home', config: DEMO },
   ]);
   const hassTokens = { ...tokens, hassUrl: URL_, clientId: CLIENT, expires: Date.now() + tokens.expires_in * 1000 };
   writeFileSync(LOGIN, JSON.stringify({
