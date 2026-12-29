@@ -52,7 +52,7 @@
     en: { modes: { auto: 'Auto', manual: 'Manual', normal: 'Manual', heat: 'Heat' }, waters: { soft: 'Soft', medium: 'Medium', hard: 'Hard' },
       states: { local: 'Local', cloud: 'Cloud', breeze: 'Breeze', custom: 'Custom' },
       mode: 'Mode', oscillation: 'Oscillation', air: 'Air quality', sweep: 'Aim and width', aim: 'Aim', width: 'Sweep width', direction: 'Direction', front: 'Front', back: 'Back',
-      humidifier: 'Humidifier', target: 'Target humidity', hardness: 'Water hardness', cleaning: 'Next cleaning', cleaningLeft: 'Cleaning time left', settings: 'Settings', night: 'Night', nightMode: 'Night mode', timer: 'Turn off after', device: 'Device',
+      humidifier: 'Humidifier', target: 'Target humidity', automatic: 'automatic', hardness: 'Water hardness', cleaning: 'Next cleaning', cleaningLeft: 'Cleaning time left', settings: 'Settings', night: 'Night', nightMode: 'Night mode', timer: 'Turn off after', device: 'Device',
       filter: 'Filter', hepa: 'HEPA filter', carbon: 'Carbon filter', left: '{n} left', monitoring: 'Air monitoring when off', updates: 'Automatic updates', firmware: 'Firmware', upToDate: 'Up to date', update: 'Update available', connection: 'Connection', reconnect: 'Reconnect',
       index: 'Index {n}', mostly: 'mostly {s}', pollutants: 'Pollutants, last 24 hours', hcho: 'Formaldehyde', replace: 'Replace filter', lost: 'Not connected', off: 'Off',
       quality: ['Good', 'Fair', 'Poor', 'Very poor', 'Extremely poor', 'Severe'], airs: ['Good air', 'Fair air', 'Poor air', 'Very poor air', 'Extremely poor air', 'Severe air'],
@@ -61,7 +61,7 @@
     de: { modes: { auto: 'Auto', manual: 'Manuell', normal: 'Manuell', heat: 'Heizen' }, waters: { soft: 'Weich', medium: 'Mittel', hard: 'Hart' },
       states: { local: 'Lokal', cloud: 'Cloud', breeze: 'Brise', custom: 'Eigene' },
       mode: 'Modus', oscillation: 'Schwenken', air: 'Luftqualität', sweep: 'Ausrichtung und Breite', aim: 'Ausrichtung', width: 'Schwenkbereich', direction: 'Richtung', front: 'Vorne', back: 'Hinten',
-      humidifier: 'Befeuchter', target: 'Zielfeuchte', hardness: 'Wasserhärte', cleaning: 'Nächste Reinigung', cleaningLeft: 'Restzeit der Reinigung', settings: 'Einstellungen', night: 'Nacht', nightMode: 'Nachtmodus', timer: 'Ausschalten nach', device: 'Gerät',
+      humidifier: 'Befeuchter', target: 'Zielfeuchte', automatic: 'automatisch', hardness: 'Wasserhärte', cleaning: 'Nächste Reinigung', cleaningLeft: 'Restzeit der Reinigung', settings: 'Einstellungen', night: 'Nacht', nightMode: 'Nachtmodus', timer: 'Ausschalten nach', device: 'Gerät',
       filter: 'Filter', hepa: 'HEPA-Filter', carbon: 'Aktivkohlefilter', left: 'noch {n}', monitoring: 'Luft messen, wenn aus', updates: 'Automatische Updates', firmware: 'Firmware', upToDate: 'Aktuell', update: 'Update verfügbar', connection: 'Verbindung', reconnect: 'Neu verbinden',
       index: 'Index {n}', mostly: 'vor allem {s}', pollutants: 'Schadstoffe, letzte 24 Stunden', hcho: 'Formaldehyd', replace: 'Filter wechseln', lost: 'Nicht verbunden', off: 'Aus',
       quality: ['Gut', 'Mäßig', 'Schlecht', 'Sehr schlecht', 'Extrem schlecht', 'Gefährlich'], airs: ['Gute Luft', 'Mäßige Luft', 'Schlechte Luft', 'Sehr schlechte Luft', 'Extrem schlechte Luft', 'Gefährliche Luft'],
@@ -70,7 +70,7 @@
     es: { modes: { auto: 'Auto', manual: 'Manual', normal: 'Manual', heat: 'Calor' }, waters: { soft: 'Blanda', medium: 'Media', hard: 'Dura' },
       states: { local: 'Local', cloud: 'Nube', breeze: 'Brisa', custom: 'Personalizada' },
       mode: 'Modo', oscillation: 'Oscilación', air: 'Calidad del aire', sweep: 'Orientación y ángulo', aim: 'Orientación', width: 'Ángulo de giro', direction: 'Dirección', front: 'Delante', back: 'Detrás',
-      humidifier: 'Humidificador', target: 'Humedad deseada', hardness: 'Dureza del agua', cleaning: 'Próxima limpieza', cleaningLeft: 'Tiempo de limpieza restante', settings: 'Ajustes', night: 'Noche', nightMode: 'Modo nocturno', timer: 'Apagar después de', device: 'Dispositivo',
+      humidifier: 'Humidificador', target: 'Humedad deseada', automatic: 'automática', hardness: 'Dureza del agua', cleaning: 'Próxima limpieza', cleaningLeft: 'Tiempo de limpieza restante', settings: 'Ajustes', night: 'Noche', nightMode: 'Modo nocturno', timer: 'Apagar después de', device: 'Dispositivo',
       filter: 'Filtro', hepa: 'Filtro HEPA', carbon: 'Filtro de carbón', left: 'queda {n}', monitoring: 'Medir el aire apagado', updates: 'Actualizaciones automáticas', firmware: 'Firmware', upToDate: 'Actualizado', update: 'Actualización disponible', connection: 'Conexión', reconnect: 'Reconectar',
       index: 'Índice {n}', mostly: 'sobre todo {s}', pollutants: 'Contaminantes, últimas 24 horas', hcho: 'Formaldehído', replace: 'Cambiar filtro', lost: 'Sin conexión', off: 'Apagado',
       quality: ['Buena', 'Aceptable', 'Mala', 'Muy mala', 'Extremadamente mala', 'Peligrosa'], airs: ['Aire bueno', 'Aire aceptable', 'Aire malo', 'Aire muy malo', 'Aire pésimo', 'Aire peligroso'],
@@ -79,7 +79,7 @@
     fr: { modes: { auto: 'Auto', manual: 'Manuel', normal: 'Manuel', heat: 'Chauffage' }, waters: { soft: 'Douce', medium: 'Moyenne', hard: 'Dure' },
       states: { local: 'Local', cloud: 'Cloud', breeze: 'Brise', custom: 'Personnalisée' },
       mode: 'Mode', oscillation: 'Oscillation', air: 'Qualité de l\'air', sweep: 'Orientation et angle', aim: 'Orientation', width: 'Angle de balayage', direction: 'Direction', front: 'Avant', back: 'Arrière',
-      humidifier: 'Humidificateur', target: 'Humidité cible', hardness: 'Dureté de l\'eau', cleaning: 'Prochain nettoyage', cleaningLeft: 'Nettoyage restant', settings: 'Paramètres', night: 'Nuit', nightMode: 'Mode nuit', timer: 'Éteindre après', device: 'Appareil',
+      humidifier: 'Humidificateur', target: 'Humidité cible', automatic: 'automatique', hardness: 'Dureté de l\'eau', cleaning: 'Prochain nettoyage', cleaningLeft: 'Nettoyage restant', settings: 'Paramètres', night: 'Nuit', nightMode: 'Mode nuit', timer: 'Éteindre après', device: 'Appareil',
       filter: 'Filtre', hepa: 'Filtre HEPA', carbon: 'Filtre à charbon', left: 'reste {n}', monitoring: 'Mesurer l\'air à l\'arrêt', updates: 'Mises à jour automatiques', firmware: 'Micrologiciel', upToDate: 'À jour', update: 'Mise à jour disponible', connection: 'Connexion', reconnect: 'Reconnecter',
       index: 'Indice {n}', mostly: 'surtout {s}', pollutants: 'Polluants, dernières 24 heures', hcho: 'Formaldéhyde', replace: 'Remplacer le filtre', lost: 'Non connecté', off: 'Éteint',
       quality: ['Bonne', 'Correcte', 'Mauvaise', 'Très mauvaise', 'Extrêmement mauvaise', 'Dangereuse'], airs: ['Air bon', 'Air correct', 'Air mauvais', 'Air très mauvais', 'Air extrêmement mauvais', 'Air dangereux'],
@@ -88,7 +88,7 @@
     it: { modes: { auto: 'Auto', manual: 'Manuale', normal: 'Manuale', heat: 'Caldo' }, waters: { soft: 'Dolce', medium: 'Media', hard: 'Dura' },
       states: { local: 'Locale', cloud: 'Cloud', breeze: 'Brezza', custom: 'Personalizzata' },
       mode: 'Modalità', oscillation: 'Oscillazione', air: 'Qualità dell\'aria', sweep: 'Orientamento e ampiezza', aim: 'Orientamento', width: 'Ampiezza', direction: 'Direzione', front: 'Avanti', back: 'Dietro',
-      humidifier: 'Umidificatore', target: 'Umidità desiderata', hardness: 'Durezza dell\'acqua', cleaning: 'Prossima pulizia', cleaningLeft: 'Pulizia rimanente', settings: 'Impostazioni', night: 'Notte', nightMode: 'Modalità notte', timer: 'Spegni dopo', device: 'Dispositivo',
+      humidifier: 'Umidificatore', target: 'Umidità desiderata', automatic: 'automatica', hardness: 'Durezza dell\'acqua', cleaning: 'Prossima pulizia', cleaningLeft: 'Pulizia rimanente', settings: 'Impostazioni', night: 'Notte', nightMode: 'Modalità notte', timer: 'Spegni dopo', device: 'Dispositivo',
       filter: 'Filtro', hepa: 'Filtro HEPA', carbon: 'Filtro al carbone', left: 'resta {n}', monitoring: 'Misura l\'aria da spento', updates: 'Aggiornamenti automatici', firmware: 'Firmware', upToDate: 'Aggiornato', update: 'Aggiornamento disponibile', connection: 'Connessione', reconnect: 'Riconnetti',
       index: 'Indice {n}', mostly: 'soprattutto {s}', pollutants: 'Inquinanti, ultime 24 ore', hcho: 'Formaldeide', replace: 'Sostituisci filtro', lost: 'Non connesso', off: 'Spento',
       quality: ['Buona', 'Discreta', 'Scarsa', 'Molto scarsa', 'Pessima', 'Pericolosa'], airs: ['Aria buona', 'Aria discreta', 'Aria scarsa', 'Aria molto scarsa', 'Aria pessima', 'Aria pericolosa'],
@@ -97,7 +97,7 @@
     nl: { modes: { auto: 'Auto', manual: 'Handmatig', normal: 'Handmatig', heat: 'Warmte' }, waters: { soft: 'Zacht', medium: 'Gemiddeld', hard: 'Hard' },
       states: { local: 'Lokaal', cloud: 'Cloud', breeze: 'Bries', custom: 'Aangepast' },
       mode: 'Modus', oscillation: 'Zwenken', air: 'Luchtkwaliteit', sweep: 'Richting en bereik', aim: 'Richting', width: 'Zwenkbereik', direction: 'Kant', front: 'Voor', back: 'Achter',
-      humidifier: 'Bevochtiger', target: 'Gewenste vochtigheid', hardness: 'Waterhardheid', cleaning: 'Volgende reiniging', cleaningLeft: 'Resterende reiniging', settings: 'Instellingen', night: 'Nacht', nightMode: 'Nachtmodus', timer: 'Uitschakelen na', device: 'Apparaat',
+      humidifier: 'Bevochtiger', target: 'Gewenste vochtigheid', automatic: 'automatisch', hardness: 'Waterhardheid', cleaning: 'Volgende reiniging', cleaningLeft: 'Resterende reiniging', settings: 'Instellingen', night: 'Nacht', nightMode: 'Nachtmodus', timer: 'Uitschakelen na', device: 'Apparaat',
       filter: 'Filter', hepa: 'HEPA-filter', carbon: 'Koolstoffilter', left: 'nog {n}', monitoring: 'Lucht meten als uit', updates: 'Automatische updates', firmware: 'Firmware', upToDate: 'Bijgewerkt', update: 'Update beschikbaar', connection: 'Verbinding', reconnect: 'Opnieuw verbinden',
       index: 'Index {n}', mostly: 'vooral {s}', pollutants: 'Vervuiling, laatste 24 uur', hcho: 'Formaldehyde', replace: 'Filter vervangen', lost: 'Niet verbonden', off: 'Uit',
       quality: ['Goed', 'Redelijk', 'Slecht', 'Zeer slecht', 'Extreem slecht', 'Gevaarlijk'], airs: ['Goede lucht', 'Redelijke lucht', 'Slechte lucht', 'Zeer slechte lucht', 'Extreem slechte lucht', 'Gevaarlijke lucht'],
@@ -343,6 +343,7 @@
     ha-control-slider, ha-control-select, ha-control-select-menu, ha-control-switch { display: block; width: 100%; }
     ha-control-slider { --control-slider-color: var(--color); --control-slider-background: var(--color); --control-slider-background-opacity: .2;
       --control-slider-thickness: 36px; --control-slider-border-radius: 12px; }
+    .disabled ha-control-slider { --control-slider-color: var(--disabled-color); --control-slider-background: var(--disabled-color); }
     ha-control-select { --control-select-color: var(--color); --control-select-thickness: 36px; --control-select-border-radius: 12px;
       --control-select-button-border-radius: 12px; --control-select-padding: 0; --mdc-icon-size: 18px; font-size: 13px; font-weight: 500; }
     ha-control-select-menu { height: 36px; line-height: 1.2; --control-select-menu-height: 36px; --control-select-menu-border-radius: 12px;
@@ -407,6 +408,7 @@
       this.last = v;
       if (this.held !== undefined && this.held === v.value) this.held = undefined;
       this.node.disabled = !!v.gone;
+      this.root.classList.toggle('disabled', !!v.gone);
       this.node.label = v.name;
       this.node.ariaLabel = v.name;
       this.show(this.held === undefined ? v.value : this.held, v);
@@ -984,9 +986,11 @@
       }
       list.push(this._line(id, new Slider((humidity) => this._call('humidifier', 'set_humidity', { entity_id: id, humidity }), (value) => this._d.percent(value)), (now) => {
         const { humidity, min_humidity: min, max_humidity: max, target_humidity_step: step } = now.humidifier.attributes;
-        return { name: text.target, color: WATER, state: humidity ? now.percent(humidity) : undefined,
+        // In auto mode, the Dyson chooses the target itself and ignores any other.
+        const auto = now.humidifier.attributes.mode === 'auto';
+        return { name: text.target, color: WATER, state: [humidity && now.percent(humidity), auto && text.automatic],
           // The Dyson knows steps of 10 %.
-          control: { value: humidity, min, max, step: step || 10, gone: isGone(now.humidifier) } };
+          control: { value: humidity, min, max, step: step || 10, gone: auto || isGone(now.humidifier) } };
       }));
       if (d.hardness) {
         const select = d.hardness.entity_id;
