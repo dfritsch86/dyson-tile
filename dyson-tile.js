@@ -30,6 +30,8 @@
   const WATER = 'var(--blue-color, #2196f3)';
   const RED = 'var(--red-color, #f44336)';
 
+  // All icons are those of Home Assistant for the same thing (icons.json of its integrations), as far as it has one.
+
   // The air quality categories of Dyson, with the colors of its app.
   const CATEGORIES = ['good', 'fair', 'poor', 'very_poor', 'extremely_poor', 'severe'];
   const AIR_COLORS = ['var(--green-color, #4caf50)', 'var(--yellow-color, #ffeb3b)', 'var(--orange-color, #ff9800)', RED, '#8b1a1a',
@@ -37,11 +39,11 @@
   // Where each category starts, as in the integration (const.py). It measures VOC in thousandths of what it shows.
   const INDEX_LIMITS = [51, 101, 151, 201, 301];
   const POLLUTANTS = [
-    { id: 'pm25', keys: ['p25r', 'pm25', 'pact'], name: 'PM2.5', icon: 'mdi:blur', limits: [36, 54, 71, 151, 251] },
-    { id: 'pm10', keys: ['p10r', 'pm10'], name: 'PM10', icon: 'mdi:blur-linear', limits: [51, 76, 101, 351, 421] },
+    { id: 'pm25', keys: ['p25r', 'pm25', 'pact'], name: 'PM2.5', icon: 'mdi:molecule', limits: [36, 54, 71, 151, 251] },
+    { id: 'pm10', keys: ['p10r', 'pm10'], name: 'PM10', icon: 'mdi:molecule', limits: [51, 76, 101, 351, 421] },
     { id: 'voc', keys: ['voc'], name: 'VOC', icon: 'mdi:molecule', limits: [0.031, 0.07, 0.09, 0.251, 0.501] },
     { id: 'no2', keys: ['no2'], name: 'NO₂', icon: 'mdi:molecule', limits: [54, 101, 361, 650, 1250] },
-    { id: 'hcho', keys: ['hcho'], text: 'hcho', icon: 'mdi:flask-outline', limits: [0.1, 0.3, 0.5] },
+    { id: 'hcho', keys: ['hcho'], text: 'hcho', icon: 'mdi:molecule', limits: [0.1, 0.3, 0.5] },
     { id: 'co2', keys: ['co2'], name: 'CO₂', icon: 'mdi:molecule-co2', limits: [441, 941, 1241, 1541, 3051] },
   ];
 
@@ -154,14 +156,14 @@
     const connection = find('sensor', 'connection_status');
     const nameOf = (st) => hass.formatEntityName(st, { type: 'entity' }) || st.attributes.friendly_name || st.entity_id;
     const problems = [];
-    if (connection && connection.state === 'disconnected') problems.push({ st: connection, icon: 'mdi:wifi-off', name: text.lost });
+    if (connection && connection.state === 'disconnected') problems.push({ st: connection, icon: 'mdi:close-network-outline', name: text.lost });
     for (const e of own) {
       const st = states[e.entity_id];
       if (!e.entity_id.startsWith('binary_sensor.') || st.attributes.device_class !== 'problem' || !isOn(st)) continue;
       if (e.translation_key === 'filter_replacement') {
         const lowest = Math.min(...filters.map((f) => f.value));
         problems.push({ st, icon: 'mdi:air-filter', name: text.replace, state: filters.length ? put(text.left, percent(lowest)) : '' });
-      } else problems.push({ st, icon: 'mdi:alert', name: nameOf(st).replace(/^Fault /, '') });
+      } else problems.push({ st, icon: 'mdi:alert-circle', name: nameOf(st).replace(/^Fault /, '') });
     }
 
     const on = isOn(fan);
@@ -815,7 +817,7 @@
       const isMoving = (d) => (inList ? d.oscillation.state !== 'off' : d.fan.attributes.oscillating === true);
       const oscillate = (oscillating) => this._call('fan', 'oscillate', { entity_id: id, oscillating });
       const onIcon = { tap: () => oscillate(!isMoving(this._d)) };
-      const base = (d) => ({ name: d.text.oscillation, icon: 'mdi:arrow-oscillating', color: isMoving(d) ? d.color : OFF });
+      const base = (d) => ({ name: d.text.oscillation, icon: isMoving(d) ? 'mdi:arrow-oscillating' : 'mdi:arrow-oscillating-off', color: isMoving(d) ? d.color : OFF });
       if (!oscillation) {
         return this._row({ onIcon, control: new Switch(oscillate, 'mdi:arrow-oscillating', 'mdi:arrow-oscillating-off') },
           (d) => ({ ...base(d), control: { value: isMoving(d), gone: d.gone } }));
@@ -830,6 +832,19 @@
         // "Custom" is only what the sliders have set, not something to choose.
         const values = [...(inList ? [] : ['off']), ...attributes.options.filter((o) => o !== 'custom' || state === 'custom')];
         return { ...base(d), control: { value: isMoving(d) ? state : 'off', gone: d.gone || isGone(d.oscillation), options: values.map((value) => ({ value, label: label(value) })) } };
+      });
+    }
+
+    _directionRow() {
+      const id = this._d.fan.entity_id;
+      const choice = new Choice((value) => this._call('fan', 'set_direction', { entity_id: id, direction: value }));
+      return this._row({ control: choice }, (d) => {
+        const { direction } = d.fan.attributes;
+        return {
+          name: d.text.direction, icon: direction === 'reverse' ? 'mdi:rotate-left' : 'mdi:rotate-right', color: d.on ? d.color : OFF,
+          control: { value: direction, gone: d.gone,
+            options: [{ value: 'forward', label: d.text.front, icon: 'mdi:rotate-right' }, { value: 'reverse', label: d.text.back, icon: 'mdi:rotate-left' }] },
+        };
       });
     }
 
@@ -848,10 +863,10 @@
           control: { id: d.air.index && d.air.index.entity_id },
         }), d.air.index && new Graph()));
       }
-      if (d.aim || d.width || has(DIRECTION)) {
-        links.push(this._link(text.airflow, (now) => this._airflowPage(now, has(DIRECTION)), (now) => ({
+      if (d.aim || d.width) {
+        links.push(this._link(text.airflow, (now) => this._airflowPage(now), (now) => ({
           name: text.airflow, icon: 'mdi:weather-windy', color: now.on ? now.color : OFF,
-          state: now.gone ? undefined : [has(DIRECTION) && text[now.fan.attributes.direction === 'reverse' ? 'back' : 'front'], numberOf(now.aim) !== undefined && `${text.aim} ${now.aim.state}°`],
+          state: [numberOf(now.aim) !== undefined && `${text.aim} ${now.aim.state}°`, numberOf(now.width) !== undefined && `${text.width} ${now.width.state}°`],
         })));
       }
       if (d.humidifier) {
@@ -861,11 +876,11 @@
         })));
       }
       links.push(this._link(text.settings, (now) => this._settingsPage(now), (now) => ({
-        name: text.settings, icon: 'mdi:cog-outline', color: 'var(--secondary-text-color)',
+        name: text.settings, icon: 'mdi:cog', color: 'var(--secondary-text-color)',
         state: [isOn(now.night) && text.nightMode, numberOf(now.timer) > 0 && `${text.timer} ${now.hass.formatEntityState(now.timer)}`,
           now.filters.length && `${text.filter} ${now.percent(Math.min(...now.filters.map((f) => f.value)))}`],
       })));
-      return { rows: [...problems, has(SPEED) && this._speedRow(), has(PRESET) && this._modeRow(), (has(OSCILLATE) || d.oscillation) && this._oscillationRow(),
+      return { rows: [...problems, has(SPEED) && this._speedRow(), has(PRESET) && this._modeRow(), (has(OSCILLATE) || d.oscillation) && this._oscillationRow(), has(DIRECTION) && this._directionRow(),
         { root: el('hr') }, ...links].filter(Boolean) };
     }
 
@@ -895,14 +910,8 @@
       return { rows: list };
     }
 
-    _airflowPage(d, hasDirection) {
-      const id = d.fan.entity_id;
-      const direction = hasDirection && this._line(id, new Choice((value) => this._call('fan', 'set_direction', { entity_id: id, direction: value })), (now) => ({
-        name: now.text.direction,
-        control: { value: now.fan.attributes.direction, gone: now.gone,
-          options: [{ value: 'forward', label: now.text.front, icon: 'mdi:arrow-down' }, { value: 'reverse', label: now.text.back, icon: 'mdi:arrow-up' }] },
-      }));
-      return { lines: true, rows: [direction, d.aim && this._numberLine(d.aim, 'aim', d.text.aim), d.width && this._numberLine(d.width, 'width', d.text.width)].filter(Boolean) };
+    _airflowPage(d) {
+      return { lines: true, rows: [d.aim && this._numberLine(d.aim, 'aim', d.text.aim), d.width && this._numberLine(d.width, 'width', d.text.width)].filter(Boolean) };
     }
 
     _humidifierPage(d) {
@@ -910,7 +919,7 @@
       const id = humidifier.entity_id;
       const list = [this._switchLine(humidifier, 'humidifier', 'mdi:air-humidifier', 'mdi:air-humidifier-off', text.humidifier, WATER)];
       if ((humidifier.attributes.available_modes || []).length) {
-        const icons = { auto: 'mdi:water-sync', normal: 'mdi:hand-back-right-outline' };
+        const icons = { auto: 'mdi:refresh-auto', normal: 'mdi:water-percent' };
         list.push(this._line(id, new Choice((mode) => this._call('humidifier', 'set_mode', { entity_id: id, mode })), (now) => ({
           name: text.mode, color: WATER,
           control: { value: now.humidifier.attributes.mode, gone: !isOn(now.humidifier),
@@ -949,7 +958,7 @@
       const { text } = d;
       const list = [];
       const night = [];
-      if (d.night) night.push(this._switchLine(d.night, 'night', 'mdi:weather-night', 'mdi:white-balance-sunny', text.nightMode));
+      if (d.night) night.push(this._switchLine(d.night, 'night', 'mdi:weather-night', 'mdi:weather-sunny', text.nightMode));
       if (d.timer) {
         const id = d.timer.entity_id;
         night.push(this._line(id, new Menu((value) => this._call('number', 'set_value', { entity_id: id, value: Number(value) })), (now) => {
@@ -969,7 +978,7 @@
         return { name, state: now.percent(value), color: value < 10 ? RED : value < 25 ? AIR_COLORS[2] : AIR_COLORS[0], control: { value } };
       })));
       if (d.monitoring) list.push(this._switchLine(d.monitoring, 'monitoring', 'mdi:eye', 'mdi:eye-off', text.monitoring));
-      if (d.updates) list.push(this._switchLine(d.updates, 'updates', 'mdi:autorenew', 'mdi:autorenew-off', text.updates));
+      if (d.updates) list.push(this._switchLine(d.updates, 'updates', 'mdi:package-up', 'mdi:package', text.updates));
       if (d.firmware) list.push(this._line(d.firmware.entity_id, undefined, (now) => ({ name: text.firmware, value: isOn(now.firmware) ? text.update : isKnown(now.firmware) ? text.upToDate : now.hass.formatEntityState(now.firmware) })));
       if (d.connection) {
         list.push(this._line(d.connection.entity_id, undefined, (now) => ({ name: text.connection,
@@ -977,7 +986,7 @@
       }
       if (d.reconnect) {
         const button = el('ha-control-button', '', { label: text.reconnect, onclick: () => this._call('button', 'press', { entity_id: d.reconnect.entity_id }) });
-        button.append(el('ha-icon', '', { icon: 'mdi:refresh' }));
+        button.append(el('ha-icon', '', { icon: 'mdi:wifi-sync' }));
         const root = el('div', 'control');
         root.append(button);
         list.push(this._row({ plain: true, control: { root, update: ({ gone }) => { button.disabled = gone; } } }, (now) => ({ name: text.reconnect, control: { gone: isGone(now.reconnect) } })));

@@ -52,7 +52,8 @@ const home = require('./home.js');
     await row('Oscillation').locator('ha-tile-icon').click(); await expect('its icon stops it', F, 'oscillating', false);
   });
   await step('airflow', async () => {
-    await open('Airflow'); await row('Direction').getByRole('radio', { name: 'Front' }).click(); await expect('direction', F, 'direction', 'forward');
+    await row('Direction').getByRole('radio', { name: 'Front' }).click(); await expect('direction', F, 'direction', 'forward');
+    await open('Airflow');
     await slide('Aim', 0.5); await page.waitForTimeout(600);
     const aim = Number(await value('number.living_room_oscillation_center_angle')); is('aim', Math.abs(aim - 175) < 12, true);
     await slide('Sweep width', 0.2); await page.waitForTimeout(600);
