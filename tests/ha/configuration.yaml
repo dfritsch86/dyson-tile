@@ -1,0 +1,8 @@
+# A Home Assistant for the tests only, with the pretend Dyson fans of custom_components/hass_dyson.
+homeassistant:
+  name: Test home
+  country: US
+frontend:
+history:
+logger:
+  default: warning

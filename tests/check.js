@@ -1,0 +1,101 @@
+// Quick checks that every control asks Home Assistant for the right thing, in the pretend home.
+const { chromium } = require('playwright');
+const home = require('./home.js');
+
+(async () => {
+  await home.setUp();
+  const browser = await chromium.launch({ channel: 'chromium' });
+  const context = await browser.newContext({ viewport: { width: 412, height: 860 }, hasTouch: true, storageState: home.login().page });
+  const page = await context.newPage();
+  let failed = 0;
+  const errors = [];
+  page.on('pageerror', (err) => errors.push(err.message));
+  const value = async (id, attribute) => { const st = await home.state(id); return attribute ? st.attributes[attribute] : st.state; };
+  const expect = async (what, id, attribute, wanted) => {
+    let got;
+    for (let i = 0; i < 20; i += 1) {
+      got = await value(id, attribute);
+      if (got === wanted) { console.log('ok    ', what); return; }
+      await page.waitForTimeout(150);
+    }
+    failed += 1;
+    console.log('FAILED', what, '- got', got, 'wanted', wanted);
+  };
+  const is = (what, got, wanted) => { if (got !== wanted) failed += 1; console.log(got === wanted ? 'ok    ' : 'FAILED', what, got === wanted ? '' : `- got ${got}, wanted ${wanted}`); };
+  const step = async (what, run) => { try { await run(); } catch (err) { failed += 1; console.log('FAILED', what, err.message.split('\n').slice(0, 3).join(' ')); } };
+
+  const dialog = page.locator('dyson-tile-dialog');
+  const row = (name) => dialog.locator('.row:visible').filter({ has: page.locator(`.name:text-is("${name}")`) });
+  const open = (name) => row(name).locator('> .background').click({ position: { x: 90, y: 20 } });
+  const back = () => dialog.locator('ha-icon-button-prev:visible').click();
+  const slide = async (name, part) => { const box = await row(name).locator('ha-control-slider').boundingBox(); await page.mouse.click(box.x + box.width * part, box.y + box.height / 2); };
+  const choose = async (name, option) => { await row(name).locator('ha-control-select-menu').click(); await page.waitForTimeout(500); await dialog.locator('ha-dropdown-item:visible', { hasText: new RegExp(`^\\s*${option}\\s*$`) }).first().click(); };
+  const F = 'fan.living_room';
+
+  await page.goto(`${home.URL}/test-rooms/living_room`);
+  await page.locator('dyson-tile ha-tile-info').waitFor({ timeout: 40000 });
+  await page.waitForTimeout(1500);
+  await step('icon', async () => {
+    await page.locator('dyson-tile ha-tile-icon').click(); await expect('the icon switches off', F, null, 'off');
+    await page.waitForTimeout(300);
+    await page.locator('dyson-tile ha-tile-icon').click(); await expect('the icon switches on', F, null, 'on');
+  });
+  await page.locator('dyson-tile .row > .background').click({ position: { x: 100, y: 28 } });
+  await dialog.locator('.page').waitFor();
+  await page.waitForTimeout(1000);
+  await step('speed', async () => { await slide('Speed', 0.7); await expect('speed', F, 'percentage', 70); });
+  await step('mode', async () => { await row('Mode').getByRole('radio', { name: 'Auto' }).click(); await expect('mode', F, 'preset_mode', 'auto'); });
+  await step('oscillation', async () => {
+    await choose('Oscillation', 'Off'); await expect('oscillation off', F, 'oscillating', false);
+    await page.waitForTimeout(400);
+    await choose('Oscillation', '180°'); await expect('oscillation 180°', 'select.living_room_oscillation_mode', null, '180°');
+    await row('Oscillation').locator('ha-tile-icon').click(); await expect('its icon stops it', F, 'oscillating', false);
+  });
+  await step('airflow', async () => {
+    await open('Airflow'); await row('Direction').getByRole('radio', { name: 'Front' }).click(); await expect('direction', F, 'direction', 'forward');
+    await slide('Aim', 0.5); await page.waitForTimeout(600);
+    const aim = Number(await value('number.living_room_oscillation_center_angle')); is('aim', Math.abs(aim - 175) < 12, true);
+    await slide('Sweep width', 0.2); await page.waitForTimeout(600);
+    is('sweep width', Number(await value('number.living_room_oscillation_angle_span')) !== 90, true);
+    await back();
+  });
+  await step('humidifier', async () => {
+    const H = 'humidifier.living_room';
+    await open('Humidifier'); await slide('Target humidity', 0.99); await expect('target humidity', H, 'humidity', 70);
+    await row('Mode').getByRole('radio', { name: 'Auto' }).click(); await expect('humidifier mode', H, 'mode', 'auto');
+    await choose('Water hardness', 'Soft'); await expect('water hardness', 'select.living_room_water_hardness', null, 'Soft');
+    await row('Humidifier').locator('ha-control-switch').click(); await expect('humidifier off', H, null, 'off');
+    await back();
+  });
+  await step('settings', async () => {
+    await open('Settings'); await row('Night mode').locator('ha-control-switch').click(); await expect('night mode', 'switch.living_room_night_mode', null, 'on');
+    await choose('Turn off after', '1 hr'); await expect('timer', 'number.living_room_sleep_timer', null, '60.0');
+    await row('Air monitoring when off').locator('ha-control-switch').click(); await expect('monitoring', 'switch.living_room_continuous_monitoring', null, 'off');
+    await row('Automatic updates').locator('ha-control-switch').click(); await expect('updates', 'switch.living_room_firmware_auto_update', null, 'on');
+    await row('Reconnect').locator('ha-control-button').click(); await page.waitForTimeout(500);
+    is('reconnect', (await value('button.living_room_reconnect')) !== 'unknown', true);
+    await open('Connection'); await dialog.locator('ha-more-info-info').waitFor({ timeout: 5000 }); is('details open', true, true);
+    await back(); await back();
+  });
+  await step('new problem', async () => {
+    is('no warning yet', await row('Replace filter').count(), 0);
+    await home.call('hass_dyson', 'change', { fan: 'living_room', problems: ['filter_replacement'] });
+    await row('Replace filter').waitFor({ timeout: 4000 }); is('warning appears', true, true);
+  });
+  await step('editor', async () => {
+    await page.setViewportSize({ width: 1200, height: 1700 });
+    await page.goto(`${home.URL}/test-rooms/bedroom?edit=1`);
+    await page.locator('dyson-tile ha-tile-info').first().waitFor({ timeout: 20000 });
+    await page.waitForTimeout(1500);
+    await page.locator('hui-card-edit-mode').first().click({ position: { x: 150, y: 25 } });
+    await page.locator('dyson-tile-editor ha-expansion-panel').first().waitFor({ timeout: 10000 });
+    for (const text of ['Interactions', 'Content', 'Features']) await page.locator('dyson-tile-editor ha-expansion-panel', { hasText: text }).last().click({ position: { x: 100, y: 24 }, timeout: 6000 });
+    await page.waitForTimeout(1500);
+    is('a feature can be added', await page.locator('dyson-tile-editor').getByText('Add feature').count(), 1);
+    is('editor lists the feature', (await page.locator('dyson-tile-editor').getByText('Fan speed').count()) > 0, true);
+    await page.screenshot({ path: `${process.env.TEST_OUTPUT}/editor.png` });
+  });
+  is('page errors', errors.join(' | '), '');
+  await browser.close();
+  process.exit(failed ? 1 : 0);
+})().catch((err) => { console.log(err); process.exit(1); });

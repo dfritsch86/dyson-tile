@@ -1,0 +1,135 @@
+{
+  "entity": {
+    "select": {
+      "oscillation": {
+        "name": "Oscillation",
+        "state": {
+          "off": "Off"
+        }
+      },
+      "oscillation_mode": {
+        "name": "Oscillation",
+        "state": {
+          "breeze": "Breeze",
+          "custom": "Custom"
+        }
+      },
+      "water_hardness": {
+        "name": "Water Hardness"
+      }
+    },
+    "number": {
+      "sleep_timer": {
+        "name": "Sleep Timer"
+      },
+      "oscillation_center_angle": {
+        "name": "Oscillation Center Angle"
+      },
+      "oscillation_angle_span": {
+        "name": "Oscillation Angle"
+      }
+    },
+    "switch": {
+      "night_mode": {
+        "name": "Night Mode"
+      },
+      "continuous_monitoring": {
+        "name": "Continuous Monitoring"
+      },
+      "firmware_auto_update": {
+        "name": "Firmware Auto Update"
+      }
+    },
+    "sensor": {
+      "p25r": {
+        "name": "PM2.5 Raw"
+      },
+      "p10r": {
+        "name": "PM10 Raw"
+      },
+      "voc": {
+        "name": "VOC"
+      },
+      "no2": {
+        "name": "NO2"
+      },
+      "hcho": {
+        "name": "HCHO"
+      },
+      "aqi": {
+        "name": "Air Quality Index"
+      },
+      "dominant_pollutant": {
+        "name": "Dominant Pollutant"
+      },
+      "hepa_filter_life": {
+        "name": "HEPA Filter Life"
+      },
+      "carbon_filter_life": {
+        "name": "Carbon Filter Life"
+      },
+      "filter_life": {
+        "name": "Filter Life"
+      },
+      "wifi_signal": {
+        "name": "WiFi Signal"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "next_cleaning_cycle": {
+        "name": "Next cleaning cycle"
+      },
+      "cleaning_time_remaining": {
+        "name": "Cleaning time remaining"
+      },
+      "aqi_category": {
+        "name": "Air Quality Category"
+      },
+      "connection_status": {
+        "name": "Connection Status",
+        "state": {
+          "local": "Local",
+          "cloud": "Cloud",
+          "disconnected": "Disconnected"
+        }
+      }
+    },
+    "binary_sensor": {
+      "filter_replacement": {
+        "name": "Filter Replacement"
+      },
+      "fault_aqs": {
+        "name": "Fault Air Quality Sensor"
+      },
+      "fault_fltr": {
+        "name": "Fault Filter"
+      },
+      "fault_hflr": {
+        "name": "Fault HEPA Filter"
+      },
+      "fault_mflr": {
+        "name": "Fault Motor"
+      },
+      "fault_tnke": {
+        "name": "Fault Water Level"
+      },
+      "fault_wifi": {
+        "name": "Fault WiFi Connection"
+      }
+    },
+    "update": {
+      "firmware_update": {
+        "name": "Firmware Update"
+      }
+    },
+    "button": {
+      "reconnect": {
+        "name": "Reconnect"
+      }
+    }
+  }
+}

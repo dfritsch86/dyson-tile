@@ -1,0 +1,11 @@
+{
+  "domain": "hass_dyson",
+  "name": "Pretend Dyson",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/dfritsch86/dyson-tile",
+  "integration_type": "hub",
+  "iot_class": "calculated",
+  "requirements": [],
+  "version": "1.0.0"
+}
