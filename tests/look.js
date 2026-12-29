@@ -6,10 +6,11 @@ const home = require('./home.js');
 const out = process.env.TEST_OUTPUT;
 const SHEETS = {
   '1-tiles': [['tiles'], ['options'], ['tiles', [], 'dark']],
-  '2-popup': [['living_room', []], ['living_room', ['Good air']], ['living_room', ['Airflow']]],
+  '2-popup': [['living_room', []], ['living_room', ['Good air']], ['living_room', ['Aim and width']]],
   '3-more': [['living_room', ['Humidifier']], ['living_room', ['Settings']], ['office', ['Settings']]],
   '4-states': [['bedroom', []], ['cellar', []], ['attic', []], ['desk', []]],
   '5-dark': [['living_room', [], 'dark'], ['attic', ['Very poor air'], 'dark'], ['living_room', ['Settings'], 'dark']],
+  '8-sweep': [['living_room', ['Aim and width'], 'dark'], ['bedroom', ['Aim and width']], ['living_room', ['Ausrichtung und Breite'], 'light', 'de']],
   '7-air': [['living_room', ['Good air']], ['living_room', ['Good air'], 'dark'], ['living_room', ['Gute Luft'], 'light', 'de']],
   '6-german': [['attic', [], 'light', 'de'], ['living_room', ['Befeuchter'], 'light', 'de'], ['office', ['Einstellungen'], 'light', 'de']],
 };

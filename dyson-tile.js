@@ -51,7 +51,7 @@
   const TEXT = {
     en: { modes: { auto: 'Auto', manual: 'Manual', normal: 'Manual', heat: 'Heat' }, waters: { soft: 'Soft', medium: 'Medium', hard: 'Hard' },
       states: { local: 'Local', cloud: 'Cloud', breeze: 'Breeze', custom: 'Custom' },
-      mode: 'Mode', oscillation: 'Oscillation', air: 'Air quality', airflow: 'Airflow', aim: 'Aim', width: 'Sweep width', direction: 'Direction', front: 'Front', back: 'Back',
+      mode: 'Mode', oscillation: 'Oscillation', air: 'Air quality', sweep: 'Aim and width', aim: 'Aim', width: 'Sweep width', direction: 'Direction', front: 'Front', back: 'Back',
       humidifier: 'Humidifier', target: 'Target humidity', hardness: 'Water hardness', cleaning: 'Next cleaning', cleaningLeft: 'Cleaning time left', settings: 'Settings', night: 'Night', nightMode: 'Night mode', timer: 'Turn off after', device: 'Device',
       filter: 'Filter', hepa: 'HEPA filter', carbon: 'Carbon filter', left: '{n} left', monitoring: 'Air monitoring when off', updates: 'Automatic updates', firmware: 'Firmware', upToDate: 'Up to date', update: 'Update available', connection: 'Connection', reconnect: 'Reconnect',
       index: 'Index {n}', mostly: 'mostly {s}', pollutants: 'Pollutants, last 24 hours', hcho: 'Formaldehyde', replace: 'Replace filter', lost: 'Not connected', off: 'Off',
@@ -60,7 +60,7 @@
       tap: 'Default: opens the pop-up', iconTap: 'Default: switches the Dyson on or off' },
     de: { modes: { auto: 'Auto', manual: 'Manuell', normal: 'Manuell', heat: 'Heizen' }, waters: { soft: 'Weich', medium: 'Mittel', hard: 'Hart' },
       states: { local: 'Lokal', cloud: 'Cloud', breeze: 'Brise', custom: 'Eigene' },
-      mode: 'Modus', oscillation: 'Schwenken', air: 'Luftqualität', airflow: 'Luftstrom', aim: 'Ausrichtung', width: 'Schwenkbereich', direction: 'Richtung', front: 'Vorne', back: 'Hinten',
+      mode: 'Modus', oscillation: 'Schwenken', air: 'Luftqualität', sweep: 'Ausrichtung und Breite', aim: 'Ausrichtung', width: 'Schwenkbereich', direction: 'Richtung', front: 'Vorne', back: 'Hinten',
       humidifier: 'Befeuchter', target: 'Zielfeuchte', hardness: 'Wasserhärte', cleaning: 'Nächste Reinigung', cleaningLeft: 'Restzeit der Reinigung', settings: 'Einstellungen', night: 'Nacht', nightMode: 'Nachtmodus', timer: 'Ausschalten nach', device: 'Gerät',
       filter: 'Filter', hepa: 'HEPA-Filter', carbon: 'Aktivkohlefilter', left: 'noch {n}', monitoring: 'Luft messen, wenn aus', updates: 'Automatische Updates', firmware: 'Firmware', upToDate: 'Aktuell', update: 'Update verfügbar', connection: 'Verbindung', reconnect: 'Neu verbinden',
       index: 'Index {n}', mostly: 'vor allem {s}', pollutants: 'Schadstoffe, letzte 24 Stunden', hcho: 'Formaldehyd', replace: 'Filter wechseln', lost: 'Nicht verbunden', off: 'Aus',
@@ -69,7 +69,7 @@
       tap: 'Standard: öffnet das Pop-up', iconTap: 'Standard: schaltet den Dyson ein oder aus' },
     es: { modes: { auto: 'Auto', manual: 'Manual', normal: 'Manual', heat: 'Calor' }, waters: { soft: 'Blanda', medium: 'Media', hard: 'Dura' },
       states: { local: 'Local', cloud: 'Nube', breeze: 'Brisa', custom: 'Personalizada' },
-      mode: 'Modo', oscillation: 'Oscilación', air: 'Calidad del aire', airflow: 'Flujo de aire', aim: 'Orientación', width: 'Ángulo de giro', direction: 'Dirección', front: 'Delante', back: 'Detrás',
+      mode: 'Modo', oscillation: 'Oscilación', air: 'Calidad del aire', sweep: 'Orientación y ángulo', aim: 'Orientación', width: 'Ángulo de giro', direction: 'Dirección', front: 'Delante', back: 'Detrás',
       humidifier: 'Humidificador', target: 'Humedad deseada', hardness: 'Dureza del agua', cleaning: 'Próxima limpieza', cleaningLeft: 'Tiempo de limpieza restante', settings: 'Ajustes', night: 'Noche', nightMode: 'Modo nocturno', timer: 'Apagar después de', device: 'Dispositivo',
       filter: 'Filtro', hepa: 'Filtro HEPA', carbon: 'Filtro de carbón', left: 'queda {n}', monitoring: 'Medir el aire apagado', updates: 'Actualizaciones automáticas', firmware: 'Firmware', upToDate: 'Actualizado', update: 'Actualización disponible', connection: 'Conexión', reconnect: 'Reconectar',
       index: 'Índice {n}', mostly: 'sobre todo {s}', pollutants: 'Contaminantes, últimas 24 horas', hcho: 'Formaldehído', replace: 'Cambiar filtro', lost: 'Sin conexión', off: 'Apagado',
@@ -78,7 +78,7 @@
       tap: 'Por defecto: abre la ventana', iconTap: 'Por defecto: enciende o apaga el Dyson' },
     fr: { modes: { auto: 'Auto', manual: 'Manuel', normal: 'Manuel', heat: 'Chauffage' }, waters: { soft: 'Douce', medium: 'Moyenne', hard: 'Dure' },
       states: { local: 'Local', cloud: 'Cloud', breeze: 'Brise', custom: 'Personnalisée' },
-      mode: 'Mode', oscillation: 'Oscillation', air: 'Qualité de l\'air', airflow: 'Flux d\'air', aim: 'Orientation', width: 'Angle de balayage', direction: 'Direction', front: 'Avant', back: 'Arrière',
+      mode: 'Mode', oscillation: 'Oscillation', air: 'Qualité de l\'air', sweep: 'Orientation et angle', aim: 'Orientation', width: 'Angle de balayage', direction: 'Direction', front: 'Avant', back: 'Arrière',
       humidifier: 'Humidificateur', target: 'Humidité cible', hardness: 'Dureté de l\'eau', cleaning: 'Prochain nettoyage', cleaningLeft: 'Nettoyage restant', settings: 'Paramètres', night: 'Nuit', nightMode: 'Mode nuit', timer: 'Éteindre après', device: 'Appareil',
       filter: 'Filtre', hepa: 'Filtre HEPA', carbon: 'Filtre à charbon', left: 'reste {n}', monitoring: 'Mesurer l\'air à l\'arrêt', updates: 'Mises à jour automatiques', firmware: 'Micrologiciel', upToDate: 'À jour', update: 'Mise à jour disponible', connection: 'Connexion', reconnect: 'Reconnecter',
       index: 'Indice {n}', mostly: 'surtout {s}', pollutants: 'Polluants, dernières 24 heures', hcho: 'Formaldéhyde', replace: 'Remplacer le filtre', lost: 'Non connecté', off: 'Éteint',
@@ -87,7 +87,7 @@
       tap: 'Par défaut : ouvre la fenêtre', iconTap: 'Par défaut : allume ou éteint le Dyson' },
     it: { modes: { auto: 'Auto', manual: 'Manuale', normal: 'Manuale', heat: 'Caldo' }, waters: { soft: 'Dolce', medium: 'Media', hard: 'Dura' },
       states: { local: 'Locale', cloud: 'Cloud', breeze: 'Brezza', custom: 'Personalizzata' },
-      mode: 'Modalità', oscillation: 'Oscillazione', air: 'Qualità dell\'aria', airflow: 'Flusso d\'aria', aim: 'Orientamento', width: 'Ampiezza', direction: 'Direzione', front: 'Avanti', back: 'Dietro',
+      mode: 'Modalità', oscillation: 'Oscillazione', air: 'Qualità dell\'aria', sweep: 'Orientamento e ampiezza', aim: 'Orientamento', width: 'Ampiezza', direction: 'Direzione', front: 'Avanti', back: 'Dietro',
       humidifier: 'Umidificatore', target: 'Umidità desiderata', hardness: 'Durezza dell\'acqua', cleaning: 'Prossima pulizia', cleaningLeft: 'Pulizia rimanente', settings: 'Impostazioni', night: 'Notte', nightMode: 'Modalità notte', timer: 'Spegni dopo', device: 'Dispositivo',
       filter: 'Filtro', hepa: 'Filtro HEPA', carbon: 'Filtro al carbone', left: 'resta {n}', monitoring: 'Misura l\'aria da spento', updates: 'Aggiornamenti automatici', firmware: 'Firmware', upToDate: 'Aggiornato', update: 'Aggiornamento disponibile', connection: 'Connessione', reconnect: 'Riconnetti',
       index: 'Indice {n}', mostly: 'soprattutto {s}', pollutants: 'Inquinanti, ultime 24 ore', hcho: 'Formaldeide', replace: 'Sostituisci filtro', lost: 'Non connesso', off: 'Spento',
@@ -96,7 +96,7 @@
       tap: 'Predefinito: apre la finestra', iconTap: 'Predefinito: accende o spegne il Dyson' },
     nl: { modes: { auto: 'Auto', manual: 'Handmatig', normal: 'Handmatig', heat: 'Warmte' }, waters: { soft: 'Zacht', medium: 'Gemiddeld', hard: 'Hard' },
       states: { local: 'Lokaal', cloud: 'Cloud', breeze: 'Bries', custom: 'Aangepast' },
-      mode: 'Modus', oscillation: 'Zwenken', air: 'Luchtkwaliteit', airflow: 'Luchtstroom', aim: 'Richting', width: 'Zwenkbereik', direction: 'Kant', front: 'Voor', back: 'Achter',
+      mode: 'Modus', oscillation: 'Zwenken', air: 'Luchtkwaliteit', sweep: 'Richting en bereik', aim: 'Richting', width: 'Zwenkbereik', direction: 'Kant', front: 'Voor', back: 'Achter',
       humidifier: 'Bevochtiger', target: 'Gewenste vochtigheid', hardness: 'Waterhardheid', cleaning: 'Volgende reiniging', cleaningLeft: 'Resterende reiniging', settings: 'Instellingen', night: 'Nacht', nightMode: 'Nachtmodus', timer: 'Uitschakelen na', device: 'Apparaat',
       filter: 'Filter', hepa: 'HEPA-filter', carbon: 'Koolstoffilter', left: 'nog {n}', monitoring: 'Lucht meten als uit', updates: 'Automatische updates', firmware: 'Firmware', upToDate: 'Bijgewerkt', update: 'Update beschikbaar', connection: 'Verbinding', reconnect: 'Opnieuw verbinden',
       index: 'Index {n}', mostly: 'vooral {s}', pollutants: 'Vervuiling, laatste 24 uur', hcho: 'Formaldehyde', replace: 'Filter vervangen', lost: 'Niet verbonden', off: 'Uit',
@@ -194,6 +194,10 @@
       ids: own.map((e) => e.entity_id),
     };
   }
+
+  // Small models have "off" in the list of angles, the others in the fan.
+  const hasOff = (oscillation) => !!oscillation && (oscillation.attributes.options || []).includes('off');
+  const isMoving = (d) => (hasOff(d.oscillation) ? isKnown(d.oscillation) && d.oscillation.state !== 'off' : d.fan.attributes.oscillating === true);
 
   // What the tile can say below its name. Anything else, such as an attribute, is left to Home Assistant.
   const STATE_CONTENT = { speed: 'cSpeed', air_quality: 'air', preset_mode: 'cMode', air_quality_index: 'cIndex', filter_life: 'cFilter', last_changed: 'cChanged' };
@@ -346,6 +350,15 @@
     ha-control-switch { --control-switch-on-color: var(--color); --control-switch-off-color: var(--color); --control-switch-thickness: 36px;
       --control-switch-border-radius: 12px; --control-switch-padding: 0px; --mdc-icon-size: 20px; }
     ha-control-button { width: 100%; height: 36px; --control-button-border-radius: 12px; --control-button-background-color: var(--color); --control-button-icon-color: var(--color); }
+    .sweep { position: relative; align-self: center; width: min(280px, 100%); margin: 4px 0 12px; }
+    .sweep svg { display: block; width: 100%; }
+    .sweep .ring, .sweep .arc { fill: none; stroke: var(--color); stroke-width: 24px; stroke-linecap: round; }
+    .sweep .ring { opacity: .2; }
+    .sweep .ticks { stroke: var(--secondary-text-color); opacity: .5; }
+    .sweep .area { fill: var(--color); opacity: .15; }
+    .sweep .middle { fill: var(--color); }
+    .sweep ha-icon { position: absolute; inset: 0; margin: auto; width: 28px; height: 28px; --mdc-icon-size: 28px; color: #fff; }
+    .sweep span { position: absolute; top: 20%; left: 0; right: 0; text-align: center; font-size: 12px; color: var(--secondary-text-color); }
     .bar { height: 36px; border-radius: 12px; overflow: hidden; position: relative; }
     .bar::before { content: ''; position: absolute; inset: 0; background: var(--color); opacity: .2; }
     .bar div { position: relative; height: 100%; background: var(--color); }
@@ -428,6 +441,7 @@
       this.node.addEventListener('slider-moved', (ev) => {
         const { value } = ev.detail;
         this.moving = value !== undefined;
+        if (this.moving && this.onShow) this.onShow(value);
         if (this.moving) this._showBubble(value);
         else {
           this.bubble.hide();
@@ -454,7 +468,9 @@
 
     show(value, { min, max, step }) {
       Object.assign(this.node, { min, max, step, showHandle: value !== undefined });
-      if (!this.moving) this.node.value = value;
+      if (this.moving) return;
+      this.node.value = value;
+      if (this.onShow) this.onShow(value);
     }
   }
 
@@ -648,6 +664,39 @@
     }
   }
 
+  // The Dyson from above, with the part of the room it blows into. Only a picture: the sliders below it set the values.
+  const CENTER = 140;
+  const RING = 108;
+  // 180° is straight ahead, which is down in the picture, towards the person in front of it.
+  const place = (degrees, radius) => {
+    const angle = ((degrees - 180) * Math.PI) / 180;
+    return `${(CENTER - radius * Math.sin(angle)).toFixed(1)} ${(CENTER + radius * Math.cos(angle)).toFixed(1)}`;
+  };
+  class SweepPicture {
+    constructor(back) {
+      this.root = el('div', 'sweep', { ariaHidden: 'true' });
+      const ticks = Array.from({ length: 36 }, (_, i) => `M${place(i * 10, i % 9 ? 91 : 88)}L${place(i * 10, 95)}`).join('');
+      this.root.innerHTML = `<svg viewBox="0 0 ${2 * CENTER} ${2 * CENTER}"><circle class="ring" cx="${CENTER}" cy="${CENTER}" r="${RING}"/><path class="ticks" d="${ticks}"/>
+        <path class="area"/><path class="arc"/><circle class="middle" cx="${CENTER}" cy="${CENTER}" r="26"/></svg><ha-icon icon="mdi:fan"></ha-icon>`;
+      this.root.append(el('span', '', { textContent: back }));
+    }
+
+    update({ color }) { this.root.style.setProperty('--color', color); }
+
+    set(values) {
+      Object.assign(this, values);
+      if (this.aim === undefined || this.width === undefined) return;
+      const { min, max } = this.limits;
+      // At the ends of its range, the Dyson moves the whole area instead of making it narrower.
+      const low = clamp(this.aim - this.width / 2, min, Math.max(min, max - this.width));
+      const high = low + this.width;
+      const shape = (radius) => `${place(low, radius)}A${radius} ${radius} 0 ${this.width > 180 ? 1 : 0} 1 ${place(high, radius)}`;
+      this.root.querySelector('.area').setAttribute('d', `M${CENTER} ${CENTER}L${shape(96)}Z`);
+      // An arc without length would not be drawn, but a line without length is a dot.
+      this.root.querySelector('.arc').setAttribute('d', this.width < 1 ? `M${place(low, RING)}h0` : `M${shape(RING)}`);
+    }
+  }
+
   // ---------------------------------------------------------------- one row
 
   // Icon, name with state, and controls. The elements stay in place and only their values change, so an update never
@@ -778,11 +827,13 @@
         (d) => ({ name, ...(color && { color }), control: { value: isOn(d[key]), gone: isGone(d[key]) } }));
     }
 
-    _numberLine(st, key, name) {
+    _numberLine(st, key, name, onShow) {
       const id = st.entity_id;
       const unit = st.attributes.unit_of_measurement || '';
       const format = (value) => `${formatNumber(value, this._d.language)}${unit === '°' ? '' : ' '}${unit}`;
-      return this._line(id, new Slider((value) => this._call('number', 'set_value', { entity_id: id, value }), format), (d) => {
+      const slider = new Slider((value) => this._call('number', 'set_value', { entity_id: id, value }), format);
+      slider.onShow = onShow;
+      return this._line(id, slider, (d) => {
         const { min, max, step } = d[key].attributes;
         const value = numberOf(d[key]);
         return { name, state: value === undefined ? undefined : format(value), control: { value, min, max, step, gone: isGone(d[key]) } };
@@ -813,8 +864,7 @@
     _oscillationRow() {
       const { fan, oscillation } = this._d;
       const id = fan.entity_id;
-      const inList = !!oscillation && oscillation.attributes.options.includes('off');
-      const isMoving = (d) => (inList ? d.oscillation.state !== 'off' : d.fan.attributes.oscillating === true);
+      const inList = hasOff(oscillation);
       const oscillate = (oscillating) => this._call('fan', 'oscillate', { entity_id: id, oscillating });
       const onIcon = { tap: () => oscillate(!isMoving(this._d)) };
       const base = (d) => ({ name: d.text.oscillation, icon: isMoving(d) ? 'mdi:arrow-oscillating' : 'mdi:arrow-oscillating-off', color: isMoving(d) ? d.color : OFF });
@@ -864,8 +914,8 @@
         }), d.air.index && new Graph()));
       }
       if (d.aim || d.width) {
-        links.push(this._link(text.airflow, (now) => this._airflowPage(now), (now) => ({
-          name: text.airflow, icon: 'mdi:weather-windy', color: now.on ? now.color : OFF,
+        links.push(this._link(text.sweep, (now) => this._sweepPage(now), (now) => ({
+          name: text.sweep, icon: 'mdi:crosshairs', color: isMoving(now) ? now.color : OFF,
           state: [numberOf(now.aim) !== undefined && `${text.aim} ${now.aim.state}°`, numberOf(now.width) !== undefined && `${text.width} ${now.width.state}°`],
         })));
       }
@@ -910,8 +960,13 @@
       return { rows: list };
     }
 
-    _airflowPage(d) {
-      return { lines: true, rows: [d.aim && this._numberLine(d.aim, 'aim', d.text.aim), d.width && this._numberLine(d.width, 'width', d.text.width)].filter(Boolean) };
+    _sweepPage(d) {
+      const { text, aim, width } = d;
+      const picture = aim && width && new SweepPicture(text.back);
+      if (picture) picture.limits = aim.attributes;
+      const show = (key) => picture && ((value) => picture.set({ [key]: value }));
+      return { lines: true, rows: [picture && { root: picture.root, update: (now) => picture.update({ color: isMoving(now) ? now.color : OFF }) },
+        aim && this._numberLine(aim, 'aim', text.aim, show('aim')), width && this._numberLine(width, 'width', text.width, show('width'))].filter(Boolean) };
     }
 
     _humidifierPage(d) {

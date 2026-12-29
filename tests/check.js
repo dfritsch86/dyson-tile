@@ -53,10 +53,12 @@ const home = require('./home.js');
   });
   await step('airflow', async () => {
     await row('Direction').getByRole('radio', { name: 'Front' }).click(); await expect('direction', F, 'direction', 'forward');
-    await open('Airflow');
+    await open('Aim and width');
+    const arc = () => dialog.locator('.sweep .arc').getAttribute('d'); const before = await arc();
     await slide('Aim', 0.5); await page.waitForTimeout(600);
     const aim = Number(await value('number.living_room_oscillation_center_angle')); is('aim', Math.abs(aim - 175) < 12, true);
     await slide('Sweep width', 0.2); await page.waitForTimeout(600);
+    is('the picture follows', before !== await arc(), true);
     is('sweep width', Number(await value('number.living_room_oscillation_angle_span')) !== 90, true);
     await back();
   });
