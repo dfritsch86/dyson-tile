@@ -20,7 +20,7 @@ Control a Dyson fan or purifier from one small tile that looks like it belongs t
 
 ## Requirements
 
-- Home Assistant 2026.8 or newer (tested with 2026.12)
+- Home Assistant 2026.9 or newer (tested with 2026.12)
 - The custom integration [Dyson by cmgrayb](https://github.com/cmgrayb/hass-dyson) (`hass_dyson`, tested with 0.41), set up with your Dyson
 
 ## Installation
@@ -49,12 +49,20 @@ entity: fan.living_room
 | `state_content` | What the tile says below the name, one or a list of: `speed`, `air_quality`, `preset_mode`, `air_quality_index`, `filter_life`, `last_changed`, or an attribute of the fan (default: `speed` and `air_quality`) |
 | `hide_state` | `true` leaves only the name |
 | `show_problems` | `false` leaves errors and warnings to the pop-up: no badge on the icon, and the air quality stays below the name (default: `true`) |
-| `features` | The controls on the tile, those of Home Assistant's own tile: `fan-speed`, `fan-preset-modes`, `fan-oscillate`, `fan-direction`, `toggle` (default: the speed slider next to the name). `[]` for none |
+| `features` | The controls on the tile, see [Features](#features): `fan-speed`, `fan-preset-modes`, `fan-oscillate`, `fan-direction`, `toggle` (default: the speed slider next to the name). `[]` for none |
 | `features_position` | `bottom`: all below the name. `inline`: the first one next to the name, the others below. Without `features`, the slider is `inline`; with them, the default is `bottom` |
 | `tap_action` | An [action](https://www.home-assistant.io/dashboards/actions/) for a tap on the name, instead of the pop-up |
 | `icon_tap_action` | An action for a tap on the icon, instead of switching the Dyson |
 | `hold_action`, `icon_hold_action` | An action for holding the name or the icon (default: none) |
 | `double_tap_action`, `icon_double_tap_action` | An action for a double tap on the name or the icon (default: none). With it, a single tap reacts a moment later |
+
+### Features
+
+Add them in the card's settings with **Add feature**, as on Home Assistant's own tile, and drag them into the order you like.
+
+The speed can also be a row of buttons. Home Assistant shows them only where they have enough room, otherwise a slider. Put the feature below the name for that.
+
+<img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/speed-buttons.png" width="412" alt="A tile with the speeds 1 to 10 as buttons, and the oscillation below">
 
 ## The pop-up
 
@@ -105,20 +113,14 @@ tap_action:
 
   <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/humidifier.png" width="370" alt="The mode Auto, and the locked slider of the target humidity below it">
 
-- **Speed as buttons**: Home Assistant shows them only where they have enough room, otherwise a slider. Put the feature below the name for that.
-
-  <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/speed-buttons.png" width="412" alt="A tile with the speeds 1 to 10 as buttons, and the oscillation below">
-
 - **Languages**: English, Dutch, French, German, Italian and Spanish. Other languages show the texts of the card in English.
-
-The first version was developed with a humidifier model. Does something look wrong with yours, for example the direction in the picture of aim and width? Please [open an issue](https://github.com/dfritsch86/dyson-tile/issues) and name the model.
 
 The card is built from Home Assistant's own elements: the icon, the name, the sliders, the menus, the features and the pop-up. That is why it looks and reacts like the tile card and follows your theme. They are not an official interface for custom cards, so an update of Home Assistant can require an update of this card.
 
 Every change is tested automatically in several versions of Home Assistant, see [tests](https://github.com/dfritsch86/dyson-tile/tree/main/tests). The [changelog](https://github.com/dfritsch86/dyson-tile/blob/main/CHANGELOG.md) lists what is new.
 
-This project is not connected with Dyson.
+Something not working? Please [open an issue](https://github.com/dfritsch86/dyson-tile/issues) and name your model. The first version was developed with a humidifier model, so on others something may look wrong, for example the direction in the picture of aim and width.
 
 ## License
 
-MIT
+MIT. This project is not connected with Dyson.

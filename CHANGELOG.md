@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0 (2026-12-30)
+
+**Better**
+- If there is a single problem, the badge on the tile shows its icon, such as a filter. Before, it was always an exclamation mark.
+- The readme explains how to add features to the tile.
+
+**Fixed**
+- The pop-up no longer stops updating when the dashboard is rebuilt while it is open, for example after a lost connection. Everything in it stays up to date, and its buttons keep working.
+
+**Changed**
+- The card now needs Home Assistant 2026.9 or newer (before: 2026.8).
+- The version jumps from 0.4.0 to 0.12.0: from now on, Heater Tile, Dyson Tile and Hue Room Tile always have the same number, because they share a part of their code.
+
 ## 0.4.0 (2026-12-30)
 
 **New**

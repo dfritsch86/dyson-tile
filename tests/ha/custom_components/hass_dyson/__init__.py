@@ -55,6 +55,9 @@ FANS = {
 FANS["desk"].update(
     select={"oscillation": ["40°", ["off", "15°", "40°", "70°"]]}, number={"sleep_timer": [0, 0, 540, 15, "min"]},
     switch={"night_mode": False}, sensor={"connection_status": "local", "filter_life": 80})
+# As the one in the living room, each for tests that change something, so that the tests can run side by side.
+FANS["studio"] = {**copy.deepcopy(FANS["living_room"]), "name": "Studio Dyson"}
+FANS["loft"] = {**copy.deepcopy(FANS["living_room"]), "name": "Loft Dyson"}
 
 
 class Home:
@@ -64,8 +67,11 @@ class Home:
         self.hass = hass
         self.fans = copy.deepcopy(FANS)
 
-    def reset(self):
+    def reset(self, only=None):
+        """All of them, or one: {"fan": "bedroom"}."""
         for key, fan in copy.deepcopy(FANS).items():
+            if only and key != only:
+                continue
             self.fans[key].clear()
             self.fans[key].update(fan)
         self.updated()
@@ -78,7 +84,7 @@ async def async_setup_entry(hass, entry):
     home = entry.runtime_data = Home(hass)
 
     async def reset(call):
-        home.reset()
+        home.reset(call.data.get("fan"))
 
     async def change(call):
         """Any part of a fan, as a test needs it: {"fan": "bedroom", "sensor": {"voc": 0.3}}."""

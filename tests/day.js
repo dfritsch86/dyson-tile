@@ -1,17 +1,12 @@
 // Runs in the page: gives the small graphs an invented day, and the tile an invented day of the air quality index, with a gap of an hour while the Dyson was off the network.
 module.exports = () => {
-  const { _hass: hass } = document.querySelector('home-assistant').hass && (function find(root) {
-    for (const node of root.querySelectorAll('*')) {
-      if (node.localName === 'dyson-tile') return node;
-      const found = node.shadowRoot && find(node.shadowRoot);
-      if (found) return found;
-    }
-    return undefined;
-  }(document));
-  const { callWS } = hass;
+  const { hass } = document.querySelector('home-assistant');
+  // Home Assistant makes a new "hass" with every change in the home, but the connection stays.
+  const { connection } = hass;
+  const send = connection.sendMessagePromise.bind(connection);
   const bump = (x, at, width, height) => height * Math.exp(-(((x - at) / width) ** 2));
-  hass.callWS = (message) => {
-    if (message.type !== 'history/history_during_period') return callWS(message);
+  connection.sendMessagePromise = (message, ...more) => {
+    if (message.type !== 'history/history_during_period') return send(message, ...more);
     const end = Date.now() / 1000;
     const states = Array.from({ length: 480 }, (_, i) => {
       const x = i / 480;
@@ -21,7 +16,6 @@ module.exports = () => {
     return Promise.resolve({ [message.entity_ids[0]]: states });
   };
   // The small graphs, around the present value.
-  const { connection } = hass;
   const subscribe = connection.subscribeMessage.bind(connection);
   connection.subscribeMessage = (callback, message, ...more) => {
     if (message.type !== 'history/stream') return subscribe(callback, message, ...more);

@@ -1,0 +1,35 @@
+// The tile, what opens from it, and its texts: what all cards have in common, and the options of this one.
+const common = require('./common.js');
+const { test, expect, plain } = require('./test.js');
+
+common({
+  view: 'living_room', entity: 'fan.living_room', gone: 'cellar',
+  small: { view: 'desk' },
+  features: ['fan-speed', 'fan-oscillate', 'fan-direction'],
+  control: 'ha-control-slider',
+  options: { missing: 5, missingText: 'Entity not found: fan.missing', hidden: 6 },
+  rows: {
+    'Main/Speed': 'fan.living_room', 'Main/Mode': 'fan.living_room', 'Main/Oscillation': 'select.living_room_oscillation_mode',
+    'Main/Direction': 'fan.living_room', 'Settings/Reconnect': 'button.living_room_reconnect',
+  },
+  all: 20,
+  detail: 'Mode',
+  badges: { only: '.air-graph', count: 1, another: 'Night mode', first: 'Speed' },
+  languages: {
+    en: ['40% · Good air', 'Speed', 'Oscillation', 'Aim and width', 'Settings', 'Humidifier'],
+    de: ['Gute Luft', 'Schwenken', 'Ausrichtung und Breite', 'Einstellungen', 'Befeuchter'],
+    es: ['Aire bueno', 'Oscilación', 'Orientación y ángulo', 'Ajustes', 'Humidificador'],
+    fr: ['Air bon', 'Oscillation', 'Orientation et angle', 'Paramètres', 'Humidificateur'],
+    it: ['Aria buona', 'Oscillazione', 'Orientamento e ampiezza', 'Impostazioni', 'Umidificatore'],
+    nl: ['Goede lucht', 'Zwenken', 'Richting en bereik', 'Instellingen', 'Bevochtiger'],
+    // Not translated: English.
+    pl: ['Good air', 'Oscillation', 'Aim and width', 'Settings', 'Humidifier'],
+  },
+});
+
+test('Options change the tile', async ({ card }) => {
+  await card.open('options');
+  await expect(card.tile(1).locator('hui-card-features')).toHaveCount(0);
+  await expect(card.tile(3).locator('hui-card-features').first()).toBeVisible();
+  await expect.poll(async () => plain(await card.state(4).textContent())).toMatch(/^Manual · Index 33 · Filter 64% · /);
+});
