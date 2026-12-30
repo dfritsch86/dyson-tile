@@ -2,6 +2,8 @@
 
 Control a Dyson fan or purifier from one small tile that looks like it belongs to Home Assistant. Switch it on or off, set its speed, see how good the air is, and tap its name for a pop-up with everything else. Pick the fan and you are done: the card finds the rest itself.
 
+**Made for one specific integration:** this card only works with the custom integration [**Dyson** by cmgrayb](https://github.com/cmgrayb/hass-dyson) (`hass_dyson`). Install that first. Other Dyson integrations do not work with it.
+
 <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/demo.gif" width="309" alt="Setting the speed on the tile, opening the pop-up, choosing an oscillation, reading the air quality of the day with a finger, and aiming the Dyson">
 
 | Light | Dark |
@@ -19,7 +21,7 @@ Control a Dyson fan or purifier from one small tile that looks like it belongs t
 ## Requirements
 
 - Home Assistant 2026.8 or newer (tested with 2026.12)
-- The [Dyson integration by cmgrayb](https://github.com/cmgrayb/hass-dyson) (`hass_dyson`, tested with 0.41). Other Dyson integrations do not work with this card.
+- The custom integration [Dyson by cmgrayb](https://github.com/cmgrayb/hass-dyson) (`hass_dyson`, tested with 0.41), set up with your Dyson
 
 ## Installation
 
