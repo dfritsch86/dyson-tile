@@ -83,7 +83,7 @@ tap_action:
 ## How it behaves
 
 - **Icon**: switches the Dyson on or off.
-- **Problems**: the most urgent one takes the place of the air quality on the tile, with a red badge. If there are several, the badge has their number, and the pop-up lists them all at the top. They are the faults that the integration reports, a filter with 10% or less, and a lost connection. For faults without a sensor of their own, enable the integration's sensor **Product Error**, which is off by default.
+- **Problems**: the most urgent one takes the place of the air quality on the tile, with a badge: **red** for an error that keeps the Dyson, or a part of it, from working (such as a motor fault or an empty water tank), **orange** for a warning while it still works (such as a filter that needs replacing). If there are several, the badge has their number and the color of the worst one, and the pop-up lists them all at the top. They are the faults that the integration reports, a filter with 10% or less, and a lost connection. For faults without a sensor of their own, enable the integration's sensor **Product Error**, which is off by default.
 - **Oscillation**: models with the Breeze mode offer 45°, 90° and Breeze, as in Dyson's app. The integration also lists 180° and 350° there, but these Dysons ignore them. Set a wider range with the sweep width; the menu then says "Custom".
 - **Humidifier in auto mode**: the Dyson chooses the target humidity itself, so its slider is locked. It is locked too while the humidifier is off.
 - **Speed as buttons**: Home Assistant shows them only where they have enough room, otherwise a slider. Put the feature below the name for that.

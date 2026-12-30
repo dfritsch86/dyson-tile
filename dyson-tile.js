@@ -29,6 +29,11 @@
   const FAN = 'var(--state-fan-active-color, var(--cyan-color, #00bcd4))';
   const WATER = 'var(--blue-color, #2196f3)';
   const RED = 'var(--red-color, #f44336)';
+  // An error keeps the device from doing its job. With a warning it still works, but somebody should take care of it.
+  const WARNING = 'var(--warning-color, #ffa600)';
+  const problemColor = (problem) => (problem.warning ? WARNING : RED);
+  // Errors before warnings, otherwise in the given order.
+  const bySeverity = (problems) => problems.sort((a, b) => !!a.warning - !!b.warning);
 
   // All icons are those of Home Assistant for the same thing (icons.json of its integrations), as far as it has one.
 
@@ -48,6 +53,7 @@
   ];
 
   // The faults that the integration reports, most urgent first, with its icons. It has no clear words for them.
+  // Those with `warning` leave the Dyson working, the others stop it or a part of it.
   const FAULTS = [
     { codes: ['sys'], icon: 'mdi:alert-circle' },
     { codes: ['pwr'], icon: 'mdi:power-plug-off' },
@@ -55,16 +61,16 @@
     { codes: ['product_error'], text: 'sys', icon: 'mdi:alert-circle' },
     { codes: ['tnke'], icon: 'mdi:water-off' },
     { codes: ['tnkp'], icon: 'mdi:water-alert' },
-    { codes: ['cldu'], icon: 'mdi:spray-bottle' },
-    { codes: ['etwd'], icon: 'mdi:wrench' },
-    { codes: ['filter_replacement'], icon: 'mdi:air-filter' },
-    { codes: ['carbon_filter'], icon: 'mdi:air-filter' },
-    { codes: ['fltr', 'hflr'], text: 'filter', icon: 'mdi:air-filter' },
-    { codes: ['cflr'], text: 'carbon', icon: 'mdi:air-filter' },
+    { warning: true, codes: ['cldu'], icon: 'mdi:spray-bottle' },
+    { warning: true, codes: ['etwd'], icon: 'mdi:wrench' },
+    { warning: true, codes: ['filter_replacement'], icon: 'mdi:air-filter' },
+    { warning: true, codes: ['carbon_filter'], icon: 'mdi:air-filter' },
+    { warning: true, codes: ['fltr', 'hflr'], text: 'filter', icon: 'mdi:air-filter' },
+    { warning: true, codes: ['cflr'], text: 'carbon', icon: 'mdi:air-filter' },
     { codes: ['aqs'], icon: 'mdi:air-purifier-off' },
     { codes: ['temp'], icon: 'mdi:thermometer-alert' },
     { codes: ['humi'], icon: 'mdi:water-alert' },
-    { codes: ['wifi'], icon: 'mdi:wifi-off' },
+    { warning: true, codes: ['wifi'], icon: 'mdi:wifi-off' },
   ];
   // From here on, the integration asks for a new HEPA filter. It says nothing about the carbon filter.
   const FILTER_LOW = 10;
@@ -182,18 +188,18 @@
     if (unnamed && !unnamed.length) active.delete('product_error');
 
     const found = [];
-    for (const { codes, text: key, icon } of FAULTS) {
+    for (const { codes, text: key, icon, warning } of FAULTS) {
       const code = codes.find((one) => active.has(one));
       if (!code) continue;
       const st = active.get(code);
-      if (code === 'filter_replacement') found.push({ st, icon, name: text.replace, state: left(life('hepa')) });
-      else if (code === 'carbon_filter') found.push({ st, icon, name: text.replaceCarbon, state: left(carbon) });
-      else found.push({ st, icon, name: text.faults[key || code], state: code === 'product_error' && unnamed ? unnamed.join(', ') : '' });
+      if (code === 'filter_replacement') found.push({ warning, st, icon, name: text.replace, state: left(life('hepa')) });
+      else if (code === 'carbon_filter') found.push({ warning, st, icon, name: text.replaceCarbon, state: left(carbon) });
+      else found.push({ warning, st, icon, name: text.faults[key || code], state: code === 'product_error' && unnamed ? unnamed.join(', ') : '' });
       for (const one of codes) active.delete(one);
     }
     // Any that a later version of the integration adds.
     for (const st of active.values()) found.push({ st, icon: 'mdi:alert-circle', name: hass.formatEntityName(st, { type: 'entity' }) || st.entity_id });
-    return found;
+    return bySeverity(found);
   }
 
   // "1 hr 45 min"
@@ -373,7 +379,7 @@
     [slot=secondary][hidden], .badge[hidden], .badge [hidden], .row[hidden], .graph[hidden], .air-graph[hidden], .air-graph [hidden] { display: none; }
     /* The size and place of the badge on Home Assistant's own tile. */
     .badge span { font-size: 11px; font-weight: 700; line-height: 16px; }
-    .badge { position: absolute; top: -3px; inset-inline-end: -3px; width: 16px; height: 16px; border-radius: 50%; background: ${RED}; color: #fff;
+    .badge { position: absolute; top: -3px; inset-inline-end: -3px; width: 16px; height: 16px; border-radius: 50%; background: var(--badge-color, ${RED}); color: #fff;
       display: flex; align-items: center; justify-content: center; --mdc-icon-size: 12px; }
     /* On the tile, sizes count from the outer edge of the card, whatever the width of the theme's border. */
     ha-card { --border: var(--ha-card-border-width, 1px); justify-content: space-between;
@@ -899,10 +905,12 @@
         this.symbol.stateObj = v.entity;
         this.symbol.hass = v.hass;
         this.icon.accessibleLabel = v.iconLabel || v.name;
-        // The number of problems, if there are several.
-        this.badge.hidden = !v.badge;
-        this.mark.hidden = v.badge > 1;
-        this.count.textContent = v.badge > 1 ? v.badge : '';
+        // The number of problems, if there are several, in the color of the worst one.
+        const problems = v.problems || [];
+        this.badge.hidden = !problems.length;
+        if (problems.length) this.badge.style.setProperty('--badge-color', problemColor(problems[0]));
+        this.mark.hidden = problems.length > 1;
+        this.count.textContent = problems.length > 1 ? problems.length : '';
       }
       if (this.control) this.control.update({ name: v.name, hass: v.hass, ...v.control });
       if (v.value !== undefined) {
@@ -1061,7 +1069,7 @@
       const SPEED = 1; const OSCILLATE = 2; const DIRECTION = 4; const PRESET = 8;
       // One row for each problem that can come up while the pop-up is open.
       const problems = Array.from({ length: FAULTS.length + 1 }, (_, i) => this._row({ onInfo: { tap: () => this._openDetails(this._d.problems[i].st.entity_id) } },
-        (now) => { const p = now.problems[i]; return p ? { name: p.name, state: p.state, icon: p.icon, color: RED } : { name: '', hidden: true }; }));
+        (now) => { const p = now.problems[i]; return p ? { name: p.name, state: p.state, icon: p.icon, color: problemColor(p) } : { name: '', hidden: true }; }));
       const settings = (now) => this._settingsPage(now);
       const timer = d.timer && this._link(text.settings, settings, (now) => {
         const left = numberOf(now.timer);
@@ -1397,7 +1405,7 @@
         hass: this._hass, entity: d.fan, name: d.name, icon: this._config.icon, color: d.on ? d.color : OFF,
         iconLabel: this._hass.localize('ui.card.tile.icon_toggle', { name: d.name }) || d.name,
         state: this._config.hide_state ? undefined : stateContent(d, this._config),
-        badge: d.gone ? 0 : d.problems.length,
+        problems: d.gone ? [] : d.problems,
       });
       // For the frame of the card and the features below the row.
       this._card.style.setProperty('--color', d.on ? d.color : OFF);
