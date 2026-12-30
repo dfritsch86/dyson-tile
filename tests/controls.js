@@ -163,6 +163,12 @@ const home = require('./home.js');
     await page.locator('dyson-tile .row > .background').first().click({ position: { x: 100, y: 28 } });
     await row('Replace carbon filter').waitFor({ timeout: 8000 });
     is('each filter with its own value', [await row('Replace filter').locator('.state').textContent(), await row('Replace carbon filter').locator('.state').textContent()].join(), '1% left,8% left');
+    const problems = (shown) => page.locator('dyson-tile').first().evaluate((tile, show_problems) => { const { show_problems: old, ...config } = tile._config; tile.setConfig(show_problems ? config : { ...config, show_problems }); }, shown);
+    const text = () => page.locator('dyson-tile .state').first().textContent(); const badge = page.locator('dyson-tile .badge').first();
+    await problems(false); await page.waitForTimeout(500);
+    is('without problems: no badge', await badge.isVisible(), false); is('without problems: the usual text', /Water tank/.test(await text()) || !(await text()).trim(), false);
+    is('the pop-up still lists them', await row('Replace filter').isVisible(), true);
+    await problems(true); await page.waitForTimeout(500); is('problems are back', (await badge.isVisible()) && (await text()).endsWith('Water tank empty'), true);
   });
   await step('other models', async () => {
     await page.goto(`${home.URL}/test-rooms/office`); await page.locator('dyson-tile ha-tile-info').first().waitFor({ timeout: 20000 }); await page.waitForTimeout(1000);

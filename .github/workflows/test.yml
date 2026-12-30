@@ -27,7 +27,7 @@ jobs:
         # The oldest supported version, the current one and the next one.
         version: ['2026.8', stable, beta]
         # Side by side, each with its own Home Assistant. Together they are all tests.
-        part: [controls, tile]
+        part: [controls, tile, editor]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -86,7 +86,7 @@
       offIn: 'Turns off in {n}', replaceCarbon: 'Replace carbon filter',
       faults: { sys: 'Device fault', pwr: 'Power supply fault', mflr: 'Motor fault', tnke: 'Water tank empty', tnkp: 'Check water tank', cldu: 'Clean humidifier', etwd: 'Humidifier needs maintenance', aqs: 'Air quality sensor fault', temp: 'Temperature sensor fault', humi: 'Humidity sensor fault', wifi: 'Wi-Fi problem', filter: 'Check filter', carbon: 'Check carbon filter' },
       quality: ['Good', 'Fair', 'Poor', 'Very poor', 'Extremely poor', 'Severe'], airs: ['Good air', 'Fair air', 'Poor air', 'Very poor air', 'Extremely poor air', 'Severe air'],
-      entity: 'Dyson fan or purifier', stateContent: 'State content', hideState: 'Hide state', cSpeed: 'Speed', cMode: 'Mode', cIndex: 'Air quality index', cFilter: 'Filter life', cChanged: 'Last changed', content: 'Default: speed and air quality. A problem takes the place of the air quality.',
+      entity: 'Dyson fan or purifier', showProblems: 'Show errors and warnings', problemsHint: 'Badge on the icon, and the message instead of the state. The pop-up always shows them.', stateContent: 'State content', hideState: 'Hide state', cSpeed: 'Speed', cMode: 'Mode', cIndex: 'Air quality index', cFilter: 'Filter life', cChanged: 'Last changed', content: 'Default: speed and air quality. A problem takes the place of the air quality.',
       tap: 'Default: opens the pop-up', iconTap: 'Default: switches the Dyson on or off' },
     de: { modes: { auto: 'Auto', manual: 'Manuell', normal: 'Manuell', heat: 'Heizen' }, waters: { soft: 'Weich', medium: 'Mittel', hard: 'Hart' },
       states: { local: 'Lokal', cloud: 'Cloud', breeze: 'Brise', custom: 'Eigene' },
@@ -97,7 +97,7 @@
       offIn: 'Schaltet sich in {n} aus', replaceCarbon: 'Aktivkohlefilter wechseln',
       faults: { sys: 'Gerätefehler', pwr: 'Fehler der Stromversorgung', mflr: 'Motorfehler', tnke: 'Wassertank leer', tnkp: 'Wassertank prüfen', cldu: 'Befeuchter reinigen', etwd: 'Befeuchter braucht Wartung', aqs: 'Fehler des Luftsensors', temp: 'Fehler des Temperatursensors', humi: 'Fehler des Feuchtesensors', wifi: 'WLAN-Problem', filter: 'Filter prüfen', carbon: 'Aktivkohlefilter prüfen' },
       quality: ['Gut', 'Mäßig', 'Schlecht', 'Sehr schlecht', 'Extrem schlecht', 'Gefährlich'], airs: ['Gute Luft', 'Mäßige Luft', 'Schlechte Luft', 'Sehr schlechte Luft', 'Extrem schlechte Luft', 'Gefährliche Luft'],
-      entity: 'Dyson-Ventilator oder -Luftreiniger', stateContent: 'Statusinhalt', hideState: 'Status ausblenden', cSpeed: 'Geschwindigkeit', cMode: 'Modus', cIndex: 'Luftqualitätsindex', cFilter: 'Filterzustand', cChanged: 'Zuletzt geändert', content: 'Standard: Geschwindigkeit und Luftqualität. Ein Problem steht an der Stelle der Luftqualität.',
+      entity: 'Dyson-Ventilator oder -Luftreiniger', showProblems: 'Fehler und Warnungen anzeigen', problemsHint: 'Badge am Symbol und die Meldung anstelle des Status. Das Pop-up zeigt sie immer.', stateContent: 'Statusinhalt', hideState: 'Status ausblenden', cSpeed: 'Geschwindigkeit', cMode: 'Modus', cIndex: 'Luftqualitätsindex', cFilter: 'Filterzustand', cChanged: 'Zuletzt geändert', content: 'Standard: Geschwindigkeit und Luftqualität. Ein Problem steht an der Stelle der Luftqualität.',
       tap: 'Standard: öffnet das Pop-up', iconTap: 'Standard: schaltet den Dyson ein oder aus' },
     es: { modes: { auto: 'Auto', manual: 'Manual', normal: 'Manual', heat: 'Calor' }, waters: { soft: 'Blanda', medium: 'Media', hard: 'Dura' },
       states: { local: 'Local', cloud: 'Nube', breeze: 'Brisa', custom: 'Personalizada' },
@@ -108,7 +108,7 @@
       offIn: 'Se apaga en {n}', replaceCarbon: 'Cambiar filtro de carbón',
       faults: { sys: 'Fallo del dispositivo', pwr: 'Fallo de alimentación', mflr: 'Fallo del motor', tnke: 'Depósito de agua vacío', tnkp: 'Revisar depósito de agua', cldu: 'Limpiar humidificador', etwd: 'El humidificador necesita mantenimiento', aqs: 'Fallo del sensor de aire', temp: 'Fallo del sensor de temperatura', humi: 'Fallo del sensor de humedad', wifi: 'Problema de wifi', filter: 'Revisar filtro', carbon: 'Revisar filtro de carbón' },
       quality: ['Buena', 'Aceptable', 'Mala', 'Muy mala', 'Extremadamente mala', 'Peligrosa'], airs: ['Aire bueno', 'Aire aceptable', 'Aire malo', 'Aire muy malo', 'Aire pésimo', 'Aire peligroso'],
-      entity: 'Ventilador o purificador Dyson', stateContent: 'Contenido del estado', hideState: 'Ocultar estado', cSpeed: 'Velocidad', cMode: 'Modo', cIndex: 'Índice de calidad del aire', cFilter: 'Vida del filtro', cChanged: 'Último cambio', content: 'Por defecto: velocidad y calidad del aire. Un problema ocupa el lugar de la calidad del aire.',
+      entity: 'Ventilador o purificador Dyson', showProblems: 'Mostrar errores y avisos', problemsHint: 'Insignia en el icono y el mensaje en lugar del estado. La ventana emergente los muestra siempre.', stateContent: 'Contenido del estado', hideState: 'Ocultar estado', cSpeed: 'Velocidad', cMode: 'Modo', cIndex: 'Índice de calidad del aire', cFilter: 'Vida del filtro', cChanged: 'Último cambio', content: 'Por defecto: velocidad y calidad del aire. Un problema ocupa el lugar de la calidad del aire.',
       tap: 'Por defecto: abre la ventana', iconTap: 'Por defecto: enciende o apaga el Dyson' },
     fr: { modes: { auto: 'Auto', manual: 'Manuel', normal: 'Manuel', heat: 'Chauffage' }, waters: { soft: 'Douce', medium: 'Moyenne', hard: 'Dure' },
       states: { local: 'Local', cloud: 'Cloud', breeze: 'Brise', custom: 'Personnalisée' },
@@ -119,7 +119,7 @@
       offIn: 'S\'éteint dans {n}', replaceCarbon: 'Remplacer le filtre à charbon',
       faults: { sys: 'Défaut de l\'appareil', pwr: 'Défaut d\'alimentation', mflr: 'Défaut du moteur', tnke: 'Réservoir d\'eau vide', tnkp: 'Vérifier le réservoir d\'eau', cldu: 'Nettoyer l\'humidificateur', etwd: 'Entretien de l\'humidificateur requis', aqs: 'Défaut du capteur d\'air', temp: 'Défaut du capteur de température', humi: 'Défaut du capteur d\'humidité', wifi: 'Problème de Wi-Fi', filter: 'Vérifier le filtre', carbon: 'Vérifier le filtre à charbon' },
       quality: ['Bonne', 'Correcte', 'Mauvaise', 'Très mauvaise', 'Extrêmement mauvaise', 'Dangereuse'], airs: ['Air bon', 'Air correct', 'Air mauvais', 'Air très mauvais', 'Air extrêmement mauvais', 'Air dangereux'],
-      entity: 'Ventilateur ou purificateur Dyson', stateContent: 'Contenu de l\'état', hideState: 'Masquer l\'état', cSpeed: 'Vitesse', cMode: 'Mode', cIndex: 'Indice de qualité de l\'air', cFilter: 'Durée de vie du filtre', cChanged: 'Dernière modification', content: 'Par défaut : vitesse et qualité de l\'air. Un problème prend la place de la qualité de l\'air.',
+      entity: 'Ventilateur ou purificateur Dyson', showProblems: 'Afficher les erreurs et avertissements', problemsHint: 'Badge sur l\'icône et message à la place de l\'état. La fenêtre contextuelle les affiche toujours.', stateContent: 'Contenu de l\'état', hideState: 'Masquer l\'état', cSpeed: 'Vitesse', cMode: 'Mode', cIndex: 'Indice de qualité de l\'air', cFilter: 'Durée de vie du filtre', cChanged: 'Dernière modification', content: 'Par défaut : vitesse et qualité de l\'air. Un problème prend la place de la qualité de l\'air.',
       tap: 'Par défaut : ouvre la fenêtre', iconTap: 'Par défaut : allume ou éteint le Dyson' },
     it: { modes: { auto: 'Auto', manual: 'Manuale', normal: 'Manuale', heat: 'Caldo' }, waters: { soft: 'Dolce', medium: 'Media', hard: 'Dura' },
       states: { local: 'Locale', cloud: 'Cloud', breeze: 'Brezza', custom: 'Personalizzata' },
@@ -130,7 +130,7 @@
       offIn: 'Si spegne tra {n}', replaceCarbon: 'Sostituisci filtro al carbone',
       faults: { sys: 'Guasto del dispositivo', pwr: 'Guasto dell\'alimentazione', mflr: 'Guasto del motore', tnke: 'Serbatoio dell\'acqua vuoto', tnkp: 'Controlla il serbatoio dell\'acqua', cldu: 'Pulisci l\'umidificatore', etwd: 'L\'umidificatore richiede manutenzione', aqs: 'Guasto del sensore dell\'aria', temp: 'Guasto del sensore di temperatura', humi: 'Guasto del sensore di umidità', wifi: 'Problema Wi-Fi', filter: 'Controlla il filtro', carbon: 'Controlla il filtro al carbone' },
       quality: ['Buona', 'Discreta', 'Scarsa', 'Molto scarsa', 'Pessima', 'Pericolosa'], airs: ['Aria buona', 'Aria discreta', 'Aria scarsa', 'Aria molto scarsa', 'Aria pessima', 'Aria pericolosa'],
-      entity: 'Ventilatore o purificatore Dyson', stateContent: 'Contenuto dello stato', hideState: 'Nascondi stato', cSpeed: 'Velocità', cMode: 'Modalità', cIndex: 'Indice di qualità dell\'aria', cFilter: 'Durata del filtro', cChanged: 'Ultima modifica', content: 'Predefinito: velocità e qualità dell\'aria. Un problema prende il posto della qualità dell\'aria.',
+      entity: 'Ventilatore o purificatore Dyson', showProblems: 'Mostra errori e avvisi', problemsHint: 'Badge sull\'icona e messaggio al posto dello stato. La finestra popup li mostra sempre.', stateContent: 'Contenuto dello stato', hideState: 'Nascondi stato', cSpeed: 'Velocità', cMode: 'Modalità', cIndex: 'Indice di qualità dell\'aria', cFilter: 'Durata del filtro', cChanged: 'Ultima modifica', content: 'Predefinito: velocità e qualità dell\'aria. Un problema prende il posto della qualità dell\'aria.',
       tap: 'Predefinito: apre la finestra', iconTap: 'Predefinito: accende o spegne il Dyson' },
     nl: { modes: { auto: 'Auto', manual: 'Handmatig', normal: 'Handmatig', heat: 'Warmte' }, waters: { soft: 'Zacht', medium: 'Gemiddeld', hard: 'Hard' },
       states: { local: 'Lokaal', cloud: 'Cloud', breeze: 'Bries', custom: 'Aangepast' },
@@ -141,7 +141,7 @@
       offIn: 'Schakelt uit over {n}', replaceCarbon: 'Koolstoffilter vervangen',
       faults: { sys: 'Apparaatfout', pwr: 'Fout in de voeding', mflr: 'Motorfout', tnke: 'Watertank leeg', tnkp: 'Watertank controleren', cldu: 'Bevochtiger reinigen', etwd: 'Bevochtiger heeft onderhoud nodig', aqs: 'Fout van de luchtsensor', temp: 'Fout van de temperatuursensor', humi: 'Fout van de vochtsensor', wifi: 'Wifi-probleem', filter: 'Filter controleren', carbon: 'Koolstoffilter controleren' },
       quality: ['Goed', 'Redelijk', 'Slecht', 'Zeer slecht', 'Extreem slecht', 'Gevaarlijk'], airs: ['Goede lucht', 'Redelijke lucht', 'Slechte lucht', 'Zeer slechte lucht', 'Extreem slechte lucht', 'Gevaarlijke lucht'],
-      entity: 'Dyson-ventilator of -luchtreiniger', stateContent: 'Inhoud van de status', hideState: 'Status verbergen', cSpeed: 'Snelheid', cMode: 'Modus', cIndex: 'Luchtkwaliteitsindex', cFilter: 'Levensduur filter', cChanged: 'Laatst gewijzigd', content: 'Standaard: snelheid en luchtkwaliteit. Een probleem komt op de plaats van de luchtkwaliteit.',
+      entity: 'Dyson-ventilator of -luchtreiniger', showProblems: 'Fouten en waarschuwingen tonen', problemsHint: 'Badge op het pictogram en de melding in plaats van de status. De pop-up toont ze altijd.', stateContent: 'Inhoud van de status', hideState: 'Status verbergen', cSpeed: 'Snelheid', cMode: 'Modus', cIndex: 'Luchtkwaliteitsindex', cFilter: 'Levensduur filter', cChanged: 'Laatst gewijzigd', content: 'Standaard: snelheid en luchtkwaliteit. Een probleem komt op de plaats van de luchtkwaliteit.',
       tap: 'Standaard: opent de pop-up', iconTap: 'Standaard: schakelt de Dyson in of uit' },
   };
   const textFor = (language) => TEXT[(language || 'en').split('-')[0]] || TEXT.en;
@@ -280,8 +280,11 @@
   const STATE_CONTENT = { speed: 'cSpeed', air_quality: 'air', preset_mode: 'cMode', air_quality_index: 'cIndex', filter_life: 'cFilter', last_changed: 'cChanged' };
   const DEFAULT_CONTENT = ['speed', 'air_quality'];
 
+  // The pop-up always lists the problems, the tile only if they are wanted.
+  const problemsOnTile = (d, config) => (config.show_problems === false ? [] : d.problems);
+
   function stateContent(d, config) {
-    const [problem] = d.problems;
+    const [problem] = problemsOnTile(d, config);
     const airPart = () => (problem ? problem.name : d.air.level === undefined ? undefined : d.text.airs[d.air.level]);
     const parts = { speed: () => d.speedText, air_quality: airPart,
       preset_mode: () => d.mode && d.modeName(d.mode),
@@ -316,6 +319,7 @@
           { name: 'state_content', visible: { field: 'hide_state', operator: 'not_eq', value: true },
             selector: { select: { multiple: true, reorder: true, mode: 'dropdown',
               options: Object.entries(STATE_CONTENT).map(([value, key]) => ({ value, label: text[key] })) } } },
+          { name: 'show_problems', selector: { boolean: {} } },
         ]),
         section('interactions', 'mdi:gesture-tap', [
           { name: 'tap_action', selector: { ui_action: {} } },
@@ -325,8 +329,8 @@
         ]),
       ],
       // Undefined keeps Home Assistant's own, translated label.
-      computeLabel: (field) => ({ entity: text.entity, state_content: text.stateContent, hide_state: text.hideState })[field.name],
-      computeHelper: (field) => ({ state_content: text.content, tap_action: text.tap, icon_tap_action: text.iconTap })[field.name],
+      computeLabel: (field) => ({ entity: text.entity, state_content: text.stateContent, hide_state: text.hideState, show_problems: text.showProblems })[field.name],
+      computeHelper: (field) => ({ state_content: text.content, show_problems: text.problemsHint, tap_action: text.tap, icon_tap_action: text.iconTap })[field.name],
     };
   }
 
@@ -1405,7 +1409,7 @@
         hass: this._hass, entity: d.fan, name: d.name, icon: this._config.icon, color: d.on ? d.color : OFF,
         iconLabel: this._hass.localize('ui.card.tile.icon_toggle', { name: d.name }) || d.name,
         state: this._config.hide_state ? undefined : stateContent(d, this._config),
-        problems: d.gone ? [] : d.problems,
+        problems: d.gone ? [] : problemsOnTile(d, this._config),
       });
       // For the frame of the card and the features below the row.
       this._card.style.setProperty('--color', d.on ? d.color : OFF);
@@ -1529,7 +1533,8 @@
           image: { src: `/static/images/form/tile_features_position_${value}.svg`,
             src_dark: `/static/images/form/tile_features_position_${value}_dark.svg`, flip_rtl: true },
         })) } } }], ({ features_position }) => this._changeFeatures({ features_position }));
-      this._main = form(schema);
+      // Showing problems is the default, so the switch only leaves something behind while it is off.
+      this._main = form(schema, ({ show_problems: shown, ...value }) => this._change(shown === false ? { ...value, show_problems: false } : value));
       this._list = this._buildList();
       const content = el('div', 'content');
       content.append(this._list, this._position);
@@ -1543,7 +1548,7 @@
       if (!this.shadowRoot) this._build();
       const { features, position } = featuresOf(this._config);
       this._main.hass = this._position.hass = this._hass;
-      this._main.data = this._config;
+      this._main.data = { show_problems: true, ...this._config };
       this._position.data = { features_position: position };
       this._position.hidden = !features.length;
       // The same list as long as nothing has changed: it tells the features apart by their objects.
