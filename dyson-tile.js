@@ -427,8 +427,12 @@
       --control-select-button-border-radius: 12px; --control-select-padding: 0; --mdc-icon-size: 18px; font-size: 13px; font-weight: 500; }
     ha-control-select-menu { height: 36px; line-height: 1.2; --control-select-menu-height: 36px; --control-select-menu-border-radius: 12px;
       --control-select-menu-focus-color: var(--color); }
-    ha-control-switch { --control-switch-on-color: var(--color); --control-switch-off-color: var(--color); --control-switch-thickness: 36px;
-      --control-switch-border-radius: 12px; --control-switch-padding: 0px; --mdc-icon-size: 20px; }
+    /* Three looks: the full color for on, a light one with a colored icon for off, and grey if it cannot be used. */
+    ha-control-switch { --control-switch-on-color: var(--color); --control-switch-off-color: color-mix(in srgb, var(--color) 35%, var(--card-background-color, #fff));
+      --control-switch-thickness: 36px; --control-switch-border-radius: 12px; --control-switch-padding: 0px; --mdc-icon-size: 20px; }
+    ha-control-switch:not(.on) ha-icon { color: var(--color); }
+    .disabled ha-control-switch { --control-switch-on-color: var(--disabled-color); --control-switch-off-color: var(--disabled-color); }
+    .disabled ha-control-switch ha-icon { color: #fff; }
     ha-control-button { width: 100%; height: 36px; --control-button-border-radius: 12px; --control-button-background-color: var(--color); --control-button-icon-color: var(--color); }
     .sweep { position: relative; align-self: center; width: min(280px, 100%); margin: 4px 0 12px; }
     .sweep svg { display: block; width: 100%; }
@@ -613,7 +617,12 @@
       this.root.append(this.node);
     }
 
-    show(value) { this.node.checked = !!value; }
+    // The color of the row can be grey while the switch is off, that of the switch is not.
+    show(value, { color }) {
+      this.node.checked = !!value;
+      this.node.classList.toggle('on', !!value);
+      if (color) this.node.style.setProperty('--color', color);
+    }
   }
 
   // A few choices next to each other: { value, label, icon }.
@@ -1015,7 +1024,7 @@
       const base = (d) => ({ name: d.text.oscillation, icon: isMoving(d) ? 'mdi:arrow-oscillating' : 'mdi:arrow-oscillating-off', color: isMoving(d) ? d.color : OFF });
       if (!oscillation) {
         return this._row({ onIcon, onInfo, control: new Switch(oscillate, 'mdi:arrow-oscillating', 'mdi:arrow-oscillating-off') },
-          (d) => ({ ...base(d), control: { value: isMoving(d), gone: d.gone } }));
+          (d) => ({ ...base(d), control: { value: isMoving(d), gone: d.gone, color: d.color } }));
       }
       const menu = new Menu((value) => {
         if (value === 'off' && !inList) oscillate(false);
