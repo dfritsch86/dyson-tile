@@ -119,7 +119,11 @@ const home = require('./home.js');
     await back();
   });
   await step('settings', async () => {
-    await open('Settings'); await row('Night mode').locator('ha-control-switch').click(); await expect('night mode', 'switch.living_room_night_mode', null, 'on');
+    await open('Settings');
+    const night = row('Night mode').locator('ha-control-switch');
+    const isLit = () => night.evaluate((node) => node.classList.contains('on'));
+    is('night mode looks off', await isLit(), false);
+    await night.click(); await expect('night mode', 'switch.living_room_night_mode', null, 'on'); is('night mode looks on', await isLit(), true);
     await choose('Turn off after', '1 hr'); await expect('timer', 'number.living_room_sleep_timer', null, '60.0');
     await row('Air monitoring when off').locator('ha-control-switch').click(); await expect('monitoring', 'switch.living_room_continuous_monitoring', null, 'off');
     await row('Automatic updates').locator('ha-control-switch').click(); await expect('updates', 'switch.living_room_firmware_auto_update', null, 'on');

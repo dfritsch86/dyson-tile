@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-30)
+
+**Better**
+- You can now see at a glance whether a switch in the pop-up is on: **on** has the full color, **off** a light version of it with a colored icon. Before, both had the same color.
+- Grey now only means that a switch cannot be used at the moment. The switch for the oscillation keeps its color when it is off.
+
 ## 0.2.0 (2026-12-30)
 
 **New**
