@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-30)
+
+**New**
+- **Warnings are orange**: a filter that needs replacing, cleaning, maintenance or a weak Wi-Fi connection now has an orange badge. Red is only for errors that keep the Dyson, or a part of it, from working, such as a motor fault or an empty water tank. If there are several problems, the badge has the color of the worst one.
+- **Show errors and warnings** in the card's settings (`show_problems`): switch it off if you do not want problems on the tile. The pop-up still lists them.
+
+**Better**
+- The readme says at the top which integration the card needs, and has pictures of the features next to their explanations.
+
 ## 0.3.0 (2026-12-30)
 
 **Better**

@@ -64,8 +64,16 @@ The most important controls come first. Air quality, aim and width, humidifier a
 
 - **Details**: tap the name of a row for Home Assistant's own details of that entity, with its history and settings at the top right.
 - **Air quality**: the graph takes the colors of Dyson's categories, from good to severe. Drag over it with a finger or the mouse to read the time, index and category.
+
+  <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/air-graph.png" width="380" alt="The graph of the air quality index, with the time, index and category of one moment">
+
 - **Aim and width**: the picture shows the Dyson from above, with the part of the room it blows into. Drag the sliders, or use − and + for single degrees. Hold a button to keep counting.
+
+  <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/aim.png" width="388" alt="The Dyson from above with the area it blows into, and sliders for aim and sweep width">
+
 - **Timer**: while it runs, the first page says when the Dyson turns off.
+
+  <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/timer.png" width="376" alt="A row that says when the Dyson turns off">
 
 ### Open it from elsewhere
 
@@ -83,13 +91,24 @@ tap_action:
 
 `page` is `air_quality`, `aim`, `humidifier` or `settings`. Without it, the first page opens. The Dyson Tile of that fan must be on the same page of the dashboard.
 
+<img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/badge.png" width="412" alt="A badge with the air quality above the tile">
+
 ## How it behaves
 
 - **Icon**: switches the Dyson on or off.
 - **Problems**: the most urgent one takes the place of the air quality on the tile, with a badge: **red** for an error that keeps the Dyson, or a part of it, from working (such as a motor fault or an empty water tank), **orange** for a warning while it still works (such as a filter that needs replacing). If there are several, the badge has their number and the color of the worst one, and the pop-up lists them all at the top. They are the faults that the integration reports, a filter with 10% or less, and a lost connection. For faults without a sensor of their own, enable the integration's sensor **Product Error**, which is off by default. If you do not want problems on the tile, switch off **Show errors and warnings** in the card's settings; the pop-up still lists them.
+
+  <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/problems.png" width="412" alt="A tile with a red badge for an empty water tank and two more problems, and one with an orange badge for a filter">
+
 - **Oscillation**: models with the Breeze mode offer 45°, 90° and Breeze, as in Dyson's app. The integration also lists 180° and 350° there, but these Dysons ignore them. Set a wider range with the sweep width; the menu then says "Custom".
 - **Humidifier in auto mode**: the Dyson chooses the target humidity itself, so its slider is locked. It is locked too while the humidifier is off.
+
+  <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/humidifier.png" width="370" alt="The mode Auto, and the locked slider of the target humidity below it">
+
 - **Speed as buttons**: Home Assistant shows them only where they have enough room, otherwise a slider. Put the feature below the name for that.
+
+  <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/speed-buttons.png" width="412" alt="A tile with the speeds 1 to 10 as buttons, and the oscillation below">
+
 - **Languages**: English, Dutch, French, German, Italian and Spanish. Other languages show the texts of the card in English.
 
 The first version was developed with a humidifier model. Does something look wrong with yours, for example the direction in the picture of aim and width? Please [open an issue](https://github.com/dfritsch86/dyson-tile/issues) and name the model.

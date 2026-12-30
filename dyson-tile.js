@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.3.0';
+  const VERSION = '0.4.0';
   const INTEGRATION = 'hass_dyson';
 
   // ---------------------------------------------------------------- helpers
