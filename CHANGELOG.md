@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 (2026-12-30)
+
+**New**
+- The details of an entity in the pop-up have the icons for its **history** and **settings** at the top right, as in Home Assistant.
+- Other cards and badges on the same page can open the pop-up, or one of its pages, for example the air quality from a badge. See [Open it from elsewhere](https://github.com/dfritsch86/dyson-tile#open-it-from-elsewhere).
+
 ## 0.1.0 (2026-12-30)
 
 The first version.

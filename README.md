@@ -59,10 +59,26 @@ The most important controls come first. Air quality, aim and width, humidifier a
 
 ![The pages for air quality, aim and width, humidifier and settings](https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/pages.png)
 
-- **Details**: tap the name of a row for Home Assistant's own details of that entity, with its history.
+- **Details**: tap the name of a row for Home Assistant's own details of that entity, with its history and settings at the top right.
 - **Air quality**: the graph takes the colors of Dyson's categories, from good to severe. Drag over it with a finger or the mouse to read the time, index and category.
 - **Aim and width**: the picture shows the Dyson from above, with the part of the room it blows into. Drag the sliders, or use − and + for single degrees. Hold a button to keep counting.
 - **Timer**: while it runs, the first page says when the Dyson turns off.
+
+### Open it from elsewhere
+
+Any badge or card on the same page can open the pop-up, or one of its pages directly. For example, a badge with the air quality that opens the graph:
+
+```yaml
+type: entity
+entity: sensor.living_room_air_quality_category
+tap_action:
+  action: fire-dom-event
+  dyson_tile:
+    entity: fan.living_room
+    page: air_quality
+```
+
+`page` is `air_quality`, `aim`, `humidifier` or `settings`. Without it, the first page opens. The Dyson Tile of that fan must be on the same page of the dashboard.
 
 ## How it behaves
 

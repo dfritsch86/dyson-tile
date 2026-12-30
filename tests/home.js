@@ -12,6 +12,10 @@ const view = (path_, cards) => ({ title: path_, path: path_, type: 'sections', s
 const DASHBOARD = { views: [
   view('tiles', FANS.map((name) => card({ entity: `fan.${name}` }))),
   ...FANS.map((name) => view(name, [card({ entity: `fan.${name}` })])),
+  // Badges that open the pop-up of the card.
+  { ...view('pill', [card({ entity: 'fan.living_room' }), card({ entity: 'fan.desk' })]), badges: [
+    ['living_room', 'air_quality'], ['living_room', 'settings'], ['desk', 'humidifier'], ['bedroom', 'air_quality']].map(([name, page]) => (
+    { type: 'entity', entity: `fan.${name}`, tap_action: { action: 'fire-dom-event', dyson_tile: { entity: `fan.${name}`, page } } })) },
   // Next to Home Assistant's own tile, and with other options.
   view('options', [
     card({ entity: 'fan.living_room', name: 'Same' }),

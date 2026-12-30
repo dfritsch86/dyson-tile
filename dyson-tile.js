@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.1.0';
+  const VERSION = '0.2.0';
   const INTEGRATION = 'hass_dyson';
 
   // ---------------------------------------------------------------- helpers
@@ -463,7 +463,8 @@
     ha-adaptive-dialog { --ha-bottom-sheet-height: calc(100dvh - max(var(--safe-area-inset-top), 48px));
       --ha-bottom-sheet-max-height: var(--ha-bottom-sheet-height); }
     ha-adaptive-dialog.details { --dialog-content-padding: 0; }
-    ha-more-info-info { flex: 1; min-width: 0; }
+    ha-more-info-info, ha-more-info-history-and-logbook { flex: 1; min-width: 0; }
+    ha-more-info-history-and-logbook { padding: 8px 0 24px; }
   `;
 
   // ---------------------------------------------------------------- controls of the pop-up
@@ -914,7 +915,7 @@
 
     connectedCallback() {
       if (this._dialog || !this.params) return;
-      const { tile } = this.params;
+      const { tile, page } = this.params;
       this._views = [];
       this._dialog = el('ha-adaptive-dialog', '', { width: 'medium' });
       this._dialog.addEventListener('closed', (ev) => {
@@ -925,7 +926,12 @@
       this.attachShadow({ mode: 'open' }).append(el('style', '', { textContent: STYLE + DIALOG_STYLE }), this._dialog);
       tile.onDyson = (d) => this._update(d);
       this._d = tile.dyson;
-      this._openPage(this._mainPage(this._d), () => this._d.name);
+      const { text, air, aim, width, humidifier } = this._d;
+      // One topic alone, or the first page if this Dyson does not have it.
+      const topics = { air_quality: (air.category || air.pollutants.length) && [this._airPage, text.air], aim: (aim || width) && [this._sweepPage, text.sweep],
+        humidifier: humidifier && [this._humidifierPage, text.humidifier], settings: [this._settingsPage, text.settings] };
+      const [open, title] = topics[page] || [this._mainPage];
+      this._openPage(open.call(this, this._d), () => title || this._d.name);
       this._dialog.open = true;
     }
 
@@ -1218,13 +1224,31 @@
       this._push({ title, nodes: [root], update: (d) => { for (const row of list) if (row.update) row.update(d); } });
     }
 
-    // Home Assistant's own details of one entity, with its history.
+    // Something of Home Assistant about one entity, with buttons at the top right.
+    _openEntity(tag, entityId, buttons = []) {
+      const { hass } = this._d;
+      const content = el(tag, '', { hass, entityId });
+      const name = hass.formatEntityName(hass.states[entityId], { type: 'entity' }) || this._d.name;
+      this._push({ title: () => name, details: true, nodes: [content, ...buttons], update: (d) => { content.hass = d.hass; } });
+      return content;
+    }
+
+    // Home Assistant's own details, with the history and the settings at the top right, as in its dialog.
     _openDetails(entityId) {
       const { hass } = this._d;
-      const content = el('ha-more-info-info', '', { hass, entityId });
-      const name = hass.formatEntityName(hass.states[entityId], { type: 'entity' }) || this._d.name;
-      this._push({ title: () => name, details: true, nodes: [content], update: (d) => { content.hass = d.hass; } });
-      if (!hass.user || !hass.user.is_admin) { content.entry = null; return; }
+      const button = (key, icon, onclick) => {
+        const node = el('ha-icon-button', '', { slot: 'headerActionItems', label: hass.localize(`ui.dialogs.more_info_control.${key}`), onclick });
+        node.append(el('ha-icon', '', { icon }));
+        return node;
+      };
+      const admin = !!hass.user && hass.user.is_admin;
+      const buttons = [button('history', 'mdi:chart-box-outline', () => this._openEntity('ha-more-info-history-and-logbook', entityId))];
+      if (admin) {
+        buttons.push(button('settings', 'mdi:cog-outline', () => this.dispatchEvent(new CustomEvent('hass-more-info',
+          { detail: { entityId, view: 'settings' }, bubbles: true, composed: true }))));
+      }
+      const content = this._openEntity('ha-more-info-info', entityId, buttons);
+      if (!admin) { content.entry = null; return; }
       hass.callWS({ type: 'config/entity_registry/get', entity_id: entityId })
         .then((entry) => { content.entry = entry; }, () => { content.entry = null; });
     }
@@ -1278,7 +1302,12 @@
 
   // ---------------------------------------------------------------- the tile
 
+  const tiles = new Set();
   class DysonTile extends HTMLElement {
+    connectedCallback() { tiles.add(this); }
+
+    disconnectedCallback() { tiles.delete(this); }
+
     static getConfigElement() { return el('dyson-tile-editor'); }
 
     static getStubConfig(hass) {
@@ -1376,7 +1405,7 @@
         return () => this.dispatchEvent(new CustomEvent('hass-action', { detail, bubbles: true, composed: true }));
       };
       const presses = (prefix, tap) => ({ tap: run(prefix, 'tap', tap), hold: run(prefix, 'hold'), double_tap: run(prefix, 'double_tap') });
-      this._row = new Row({ onInfo: presses('', () => this._open()), onIcon: presses('icon_', () => this.toggle()) });
+      this._row = new Row({ onInfo: presses('', () => this.open()), onIcon: presses('icon_', () => this.toggle()) });
       const card = this._card = el('ha-card');
       card.append(this._row.root);
       const { inline, below, columns } = this._layout;
@@ -1395,9 +1424,9 @@
       return list;
     }
 
-    _open() {
+    open(page) {
       this.dispatchEvent(new CustomEvent('show-dialog', {
-        detail: { dialogTag: 'dyson-tile-dialog', dialogImport: () => customElements.whenDefined('dyson-tile-dialog'), dialogParams: { tile: this, config: this._config } },
+        detail: { dialogTag: 'dyson-tile-dialog', dialogImport: () => customElements.whenDefined('dyson-tile-dialog'), dialogParams: { tile: this, config: this._config, page } },
         bubbles: true,
         composed: true,
       }));
@@ -1517,6 +1546,13 @@
   customElements.define('dyson-tile-editor', DysonTileEditor);
   customElements.define('dyson-tile-dialog', DysonDialog);
   customElements.define('dyson-tile', DysonTile);
+  // Lets any other card or badge on the same page open the pop-up, or one of its topics, with Home Assistant's action for
+  // custom cards: { action: fire-dom-event, dyson_tile: { entity: fan.living_room, page: air_quality } }.
+  window.addEventListener('ll-custom', ({ detail }) => {
+    const { entity, page } = (detail && detail.dyson_tile) || {};
+    const tile = entity && [...tiles].find((one) => one.dyson && !one.dyson.error && one.dyson.fan.entity_id === entity);
+    if (tile) tile.open(page);
+  });
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: 'dyson-tile',
