@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 (2027-01-01)
+
+- See air quality, mode and fan speed above the full-width speed slider. Use the power button beside the readings.
+
 ## 0.13.0 (2027-01-01)
 
 - Find airflow direction under Oscillation and open Settings and Device directly from the main dialog.

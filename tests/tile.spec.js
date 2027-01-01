@@ -9,14 +9,14 @@ common({
   control: 'ha-control-slider',
   options: { missing: 5, hidden: 6 },
   rows: {
-    'Main/Speed': 'fan.living_room', 'Main/Mode': 'fan.living_room', 'Main/Oscillation': 'select.living_room_oscillation_mode',
+    'Main/Fan speed': 'fan.living_room', 'Main/Mode': 'fan.living_room', 'Main/Oscillation': 'select.living_room_oscillation_mode',
     'Main/Direction': 'fan.living_room', 'Settings/Reconnect': 'button.living_room_reconnect',
   },
   all: 20,
   detail: 'Mode',
-  badges: { only: '.air-graph', count: 1, another: 'Night mode', first: 'Speed' },
+  badges: { only: '.air-graph', count: 1, another: 'Night mode', first: 'Fan speed' },
   languages: {
-    en: ['40% · Good air', 'Speed', 'Oscillation', 'Device', 'Settings', 'Humidifier'],
+    en: ['40% · Good air', 'Fan speed', 'Oscillation', 'Device', 'Settings', 'Humidifier'],
     de: ['Gute Luft', 'Schwenken', 'Gerät', 'Einstellungen', 'Befeuchter'],
     es: ['Aire bueno', 'Oscilación', 'Dispositivo', 'Ajustes', 'Humidificador'],
     fr: ['Air bon', 'Oscillation', 'Appareil', 'Paramètres', 'Humidificateur'],

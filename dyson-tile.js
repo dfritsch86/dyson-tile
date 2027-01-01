@@ -6,7 +6,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '0.13.0';
+  const VERSION = '0.14.0';
   const INTEGRATION = 'hass_dyson';
 
   // ================================================================ helpers
@@ -725,6 +725,13 @@
     }
 
     closeDialog() {
+      // On browser or Companion Back, HA has already popped its dialog entry.
+      // Restore just that entry and tell the manager to keep us on its stack.
+      if (this._dialog?.open && this._views.length > 1 && history.state?.opensDialog) {
+        history.pushState({ dialog: this.localName }, '');
+        this._goBack();
+        return false;
+      }
       if (this._dialog) this._dialog.open = false;
       return true;
     }
@@ -1112,7 +1119,113 @@
     };
   };
 
+  // Status and program on the left. Keep each reading with its label on the right.
+  const headingStyle = (name) => `
+    .${name}-heading { display: flex; gap: 12px; align-items: center; min-height: 56px; padding: 3px 0; }
+    .${name}-heading .status-icon { display: grid; place-items: center; flex: 0 0 40px; height: 40px; border-radius: 50%;
+      color: var(--status-color); background: color-mix(in srgb, var(--status-color) 20%, transparent); }
+    .${name}-labels { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .${name}-labels:has(> .${name}-estimate:not([hidden])) {
+      display: grid; grid-template-columns: minmax(0, 1fr) var(--reading-width, 55%);
+      align-items: center; column-gap: 12px;
+    }
+    .${name}-heading h2 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.25; align-self: end; }
+    .${name}-heading p { margin: 0; color: var(--secondary-text-color); font-size: 13px; line-height: 18px; align-self: start; }
+    .${name}-estimate { grid-column: 2; grid-row: 1 / 3; display: grid; gap: 4px; min-width: 0;
+      color: var(--secondary-text-color); font-size: 13px; }
+    .${name}-estimate > div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .${name}-estimate strong { color: var(--color); font-size: 17px; font-weight: 600; text-align: end;
+      font-variant-numeric: tabular-nums; overflow-wrap: normal; flex-shrink: 0; max-width: 60%; }
+    @media (max-width: 365px) {
+      .${name}-heading { gap: 8px; }
+      .${name}-labels:has(> .${name}-estimate:not([hidden])) { column-gap: 8px; grid-template-columns: minmax(0, 1fr) var(--reading-width, 58%); }
+    }
+  `;
+  // Let the status and the readings wrap as units. Reserve the trailing 42 px
+  // for power even when a long scene name pushes the readings to a second line.
+  const powerHeadingStyle = (name) => headingStyle(name) + `
+    .power-heading { position: relative; container: heading / inline-size; flex-wrap: wrap;
+      gap: 10px 12px; --power-space: 54px; }
+    .power-heading:has(.header-power[hidden]) { --power-space: 0px; }
+    .power-heading .header-power { position: absolute; inset-inline-end: 0; top: min(50%, 31px); transform: translateY(-50%);
+      width: 42px; height: 42px; pointer-events: auto; }
+    .power-heading .header-power[hidden], .power-heading [hidden] { display: none; }
+    .power-heading .heading-status { display: flex; align-items: center; gap: 12px; min-height: 42px;
+      flex: 100 1 max-content; min-width: 0; max-width: calc(100% - var(--power-space)); }
+    .power-heading .${name}-labels { flex: 1 1 auto; }
+    .power-heading .${name}-estimate { flex: 1 1 max-content; min-width: 144px;
+      max-width: calc(100% - var(--power-space)); margin-inline-end: var(--power-space); line-height: 20px; }
+    .power-heading .${name}-estimate strong { font-size: 16px; overflow-wrap: anywhere; }
+    .power-heading .${name}-estimate > div { overflow-wrap: anywhere; }
+    @container heading (max-width: 339px) {
+      .power-heading .header-power { top: 3px; transform: none; }
+      .power-heading .${name}-estimate { flex-basis: 100%; max-width: 100%; margin: 0;
+        grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+      .power-heading .${name}-estimate > div { flex-direction: column; gap: 2px; line-height: 18px; }
+      .power-heading .${name}-estimate strong { max-width: 100%; font-size: 17px; line-height: 20px; text-align: start; }
+    }
+  `;
+
+  function powerHeading(root, status, readings, toggle) {
+    root.classList.add('power-heading');
+    status.classList.add('heading-status');
+    const power = el('ha-control-button', 'header-power');
+    power.append(el('ha-icon', '', { icon: 'mdi:power' }));
+    power.onclick = () => {
+      if (power.isConnected && !power.hidden && !power.disabled) toggle();
+    };
+    root.append(status, readings, power);
+    return (label, available, supported = true) => {
+      power.label = power.ariaLabel = label;
+      power.hidden = !supported;
+      power.disabled = !available || !supported;
+    };
+  }
+  // Keep the row's icon actions, details button and slider. Only the label layout changes.
+  const SLIDER_HEADING_STYLE = `${powerHeadingStyle('slider')}
+    .row.slider-row { flex-direction: column; align-items: stretch; gap: 12px; }
+    .slider-row .slider-heading { flex: none; }
+    .slider-row > .control, .slider-row > .level { width: 100%; }
+    .slider-row .symbol { width: 40px; justify-content: center; }
+    .slider-row ha-tile-icon { transform: scale(1.11); }
+    .slider-row .slider-estimate { line-height: 20px; }
+    .slider-row .slider-estimate strong { color: color-mix(in srgb, var(--color) 65%, var(--primary-text-color)); }
+    .slider-row .slider-estimate > div[hidden] { display: none; }
+  `;
+
+  function sliderHeading(row, toggle) {
+    row.root.classList.add('slider-row');
+    const info = row.root.querySelector('ha-tile-info');
+    const labels = el('div', 'slider-labels', { id: info.id });
+    const title = el('h2');
+    title.append(row.state);
+    const subtitle = el('p');
+    const readings = el('div', 'slider-estimate');
+    const first = el('div');
+    const second = el('div');
+    const value = el('strong');
+    const level = el('strong');
+    const label = el('span');
+    first.append(label, value);
+    second.append(row.name, level);
+    readings.append(first, second);
+    labels.append(title, subtitle);
+    const root = info.parentElement;
+    root.classList.add('slider-heading');
+    const status = el('div');
+    status.append(root.firstElementChild, labels);
+    info.remove();
+    const power = powerHeading(root, status, readings, toggle);
+    return { level, power, update(detail, metric, reading) {
+      subtitle.textContent = detail || '';
+      first.hidden = !metric;
+      label.textContent = metric || '';
+      value.textContent = reading || '—';
+    } };
+  }
+
   const STYLE = `${BASE_STYLE}
+    ${SLIDER_HEADING_STYLE}
     .sweep-toggle { pointer-events: auto; margin-inline: -6px; --mdc-icon-button-size: 40px; color: var(--secondary-text-color); }
     .oscillation .name, .oscillation .state { white-space: normal; overflow-wrap: anywhere; }
     @media (max-width: 380px) {
@@ -1215,7 +1328,7 @@
       offIn: 'Turns off in {n}', replaceCarbon: 'Replace carbon filter',
       faults: { sys: 'Device fault', pwr: 'Power supply fault', mflr: 'Motor fault', tnke: 'Water tank empty', tnkp: 'Check water tank', cldu: 'Clean humidifier', etwd: 'Humidifier needs maintenance', aqs: 'Air quality sensor fault', temp: 'Temperature sensor fault', humi: 'Humidity sensor fault', wifi: 'Wi-Fi problem', filter: 'Check filter', carbon: 'Check carbon filter' },
       quality: ['Good', 'Fair', 'Poor', 'Very poor', 'Extremely poor', 'Severe'], airs: ['Good air', 'Fair air', 'Poor air', 'Very poor air', 'Extremely poor air', 'Severe air'],
-      entity: 'Dyson fan or purifier', cSpeed: 'Speed', cMode: 'Mode', cIndex: 'Air quality index', cFilter: 'Filter life', content: 'Default: speed and air quality. A problem takes the place of the air quality.',
+      entity: 'Dyson fan or purifier', cSpeed: 'Speed', fanSpeed: 'Fan speed', cMode: 'Mode', cIndex: 'Air quality index', cFilter: 'Filter life', content: 'Default: speed and air quality. A problem takes the place of the air quality.',
       iconTap: 'Default: switches the Dyson on or off' },
     de: { modes: { auto: 'Auto', manual: 'Manuell', normal: 'Manuell', heat: 'Heizen' }, waters: { soft: 'Weich', medium: 'Mittel', hard: 'Hart' },
       states: { local: 'Lokal', cloud: 'Cloud', breeze: 'Brise', custom: 'Eigene' },
@@ -1226,7 +1339,7 @@
       offIn: 'Schaltet sich in {n} aus', replaceCarbon: 'Aktivkohlefilter wechseln',
       faults: { sys: 'Gerätefehler', pwr: 'Fehler der Stromversorgung', mflr: 'Motorfehler', tnke: 'Wassertank leer', tnkp: 'Wassertank prüfen', cldu: 'Befeuchter reinigen', etwd: 'Befeuchter braucht Wartung', aqs: 'Fehler des Luftsensors', temp: 'Fehler des Temperatursensors', humi: 'Fehler des Feuchtesensors', wifi: 'WLAN-Problem', filter: 'Filter prüfen', carbon: 'Aktivkohlefilter prüfen' },
       quality: ['Gut', 'Mäßig', 'Schlecht', 'Sehr schlecht', 'Extrem schlecht', 'Gefährlich'], airs: ['Gute Luft', 'Mäßige Luft', 'Schlechte Luft', 'Sehr schlechte Luft', 'Extrem schlechte Luft', 'Gefährliche Luft'],
-      entity: 'Dyson-Ventilator oder -Luftreiniger', cSpeed: 'Geschwindigkeit', cMode: 'Modus', cIndex: 'Luftqualitätsindex', cFilter: 'Filterzustand', content: 'Standard: Geschwindigkeit und Luftqualität. Ein Problem steht an der Stelle der Luftqualität.',
+      entity: 'Dyson-Ventilator oder -Luftreiniger', cSpeed: 'Geschwindigkeit', fanSpeed: 'Lüfterstufe', cMode: 'Modus', cIndex: 'Luftqualitätsindex', cFilter: 'Filterzustand', content: 'Standard: Geschwindigkeit und Luftqualität. Ein Problem steht an der Stelle der Luftqualität.',
       iconTap: 'Standard: schaltet den Dyson ein oder aus' },
     es: { modes: { auto: 'Auto', manual: 'Manual', normal: 'Manual', heat: 'Calor' }, waters: { soft: 'Blanda', medium: 'Media', hard: 'Dura' },
       states: { local: 'Local', cloud: 'Nube', breeze: 'Brisa', custom: 'Personalizada' },
@@ -1237,7 +1350,7 @@
       offIn: 'Se apaga en {n}', replaceCarbon: 'Cambiar filtro de carbón',
       faults: { sys: 'Fallo del dispositivo', pwr: 'Fallo de alimentación', mflr: 'Fallo del motor', tnke: 'Depósito de agua vacío', tnkp: 'Revisar depósito de agua', cldu: 'Limpiar humidificador', etwd: 'El humidificador necesita mantenimiento', aqs: 'Fallo del sensor de aire', temp: 'Fallo del sensor de temperatura', humi: 'Fallo del sensor de humedad', wifi: 'Problema de wifi', filter: 'Revisar filtro', carbon: 'Revisar filtro de carbón' },
       quality: ['Buena', 'Aceptable', 'Mala', 'Muy mala', 'Extremadamente mala', 'Peligrosa'], airs: ['Aire bueno', 'Aire aceptable', 'Aire malo', 'Aire muy malo', 'Aire pésimo', 'Aire peligroso'],
-      entity: 'Ventilador o purificador Dyson', cSpeed: 'Velocidad', cMode: 'Modo', cIndex: 'Índice de calidad del aire', cFilter: 'Vida del filtro', content: 'Por defecto: velocidad y calidad del aire. Un problema ocupa el lugar de la calidad del aire.',
+      entity: 'Ventilador o purificador Dyson', cSpeed: 'Velocidad', fanSpeed: 'Velocidad', cMode: 'Modo', cIndex: 'Índice de calidad del aire', cFilter: 'Vida del filtro', content: 'Por defecto: velocidad y calidad del aire. Un problema ocupa el lugar de la calidad del aire.',
       iconTap: 'Por defecto: enciende o apaga el Dyson' },
     fr: { modes: { auto: 'Auto', manual: 'Manuel', normal: 'Manuel', heat: 'Chauffage' }, waters: { soft: 'Douce', medium: 'Moyenne', hard: 'Dure' },
       states: { local: 'Local', cloud: 'Cloud', breeze: 'Brise', custom: 'Personnalisée' },
@@ -1248,7 +1361,7 @@
       offIn: 'S\'éteint dans {n}', replaceCarbon: 'Remplacer le filtre à charbon',
       faults: { sys: 'Défaut de l\'appareil', pwr: 'Défaut d\'alimentation', mflr: 'Défaut du moteur', tnke: 'Réservoir d\'eau vide', tnkp: 'Vérifier le réservoir d\'eau', cldu: 'Nettoyer l\'humidificateur', etwd: 'Entretien de l\'humidificateur requis', aqs: 'Défaut du capteur d\'air', temp: 'Défaut du capteur de température', humi: 'Défaut du capteur d\'humidité', wifi: 'Problème de Wi-Fi', filter: 'Vérifier le filtre', carbon: 'Vérifier le filtre à charbon' },
       quality: ['Bonne', 'Correcte', 'Mauvaise', 'Très mauvaise', 'Extrêmement mauvaise', 'Dangereuse'], airs: ['Air bon', 'Air correct', 'Air mauvais', 'Air très mauvais', 'Air extrêmement mauvais', 'Air dangereux'],
-      entity: 'Ventilateur ou purificateur Dyson', cSpeed: 'Vitesse', cMode: 'Mode', cIndex: 'Indice de qualité de l\'air', cFilter: 'Durée de vie du filtre', content: 'Par défaut : vitesse et qualité de l\'air. Un problème prend la place de la qualité de l\'air.',
+      entity: 'Ventilateur ou purificateur Dyson', cSpeed: 'Vitesse', fanSpeed: 'Vitesse', cMode: 'Mode', cIndex: 'Indice de qualité de l\'air', cFilter: 'Durée de vie du filtre', content: 'Par défaut : vitesse et qualité de l\'air. Un problème prend la place de la qualité de l\'air.',
       iconTap: 'Par défaut : allume ou éteint le Dyson' },
     it: { modes: { auto: 'Auto', manual: 'Manuale', normal: 'Manuale', heat: 'Caldo' }, waters: { soft: 'Dolce', medium: 'Media', hard: 'Dura' },
       states: { local: 'Locale', cloud: 'Cloud', breeze: 'Brezza', custom: 'Personalizzata' },
@@ -1259,7 +1372,7 @@
       offIn: 'Si spegne tra {n}', replaceCarbon: 'Sostituisci filtro al carbone',
       faults: { sys: 'Guasto del dispositivo', pwr: 'Guasto dell\'alimentazione', mflr: 'Guasto del motore', tnke: 'Serbatoio dell\'acqua vuoto', tnkp: 'Controlla il serbatoio dell\'acqua', cldu: 'Pulisci l\'umidificatore', etwd: 'L\'umidificatore richiede manutenzione', aqs: 'Guasto del sensore dell\'aria', temp: 'Guasto del sensore di temperatura', humi: 'Guasto del sensore di umidità', wifi: 'Problema Wi-Fi', filter: 'Controlla il filtro', carbon: 'Controlla il filtro al carbone' },
       quality: ['Buona', 'Discreta', 'Scarsa', 'Molto scarsa', 'Pessima', 'Pericolosa'], airs: ['Aria buona', 'Aria discreta', 'Aria scarsa', 'Aria molto scarsa', 'Aria pessima', 'Aria pericolosa'],
-      entity: 'Ventilatore o purificatore Dyson', cSpeed: 'Velocità', cMode: 'Modalità', cIndex: 'Indice di qualità dell\'aria', cFilter: 'Durata del filtro', content: 'Predefinito: velocità e qualità dell\'aria. Un problema prende il posto della qualità dell\'aria.',
+      entity: 'Ventilatore o purificatore Dyson', cSpeed: 'Velocità', fanSpeed: 'Velocità', cMode: 'Modalità', cIndex: 'Indice di qualità dell\'aria', cFilter: 'Durata del filtro', content: 'Predefinito: velocità e qualità dell\'aria. Un problema prende il posto della qualità dell\'aria.',
       iconTap: 'Predefinito: accende o spegne il Dyson' },
     nl: { modes: { auto: 'Auto', manual: 'Handmatig', normal: 'Handmatig', heat: 'Warmte' }, waters: { soft: 'Zacht', medium: 'Gemiddeld', hard: 'Hard' },
       states: { local: 'Lokaal', cloud: 'Cloud', breeze: 'Bries', custom: 'Aangepast' },
@@ -1270,7 +1383,7 @@
       offIn: 'Schakelt uit over {n}', replaceCarbon: 'Koolstoffilter vervangen',
       faults: { sys: 'Apparaatfout', pwr: 'Fout in de voeding', mflr: 'Motorfout', tnke: 'Watertank leeg', tnkp: 'Watertank controleren', cldu: 'Bevochtiger reinigen', etwd: 'Bevochtiger heeft onderhoud nodig', aqs: 'Fout van de luchtsensor', temp: 'Fout van de temperatuursensor', humi: 'Fout van de vochtsensor', wifi: 'Wifi-probleem', filter: 'Filter controleren', carbon: 'Koolstoffilter controleren' },
       quality: ['Goed', 'Redelijk', 'Slecht', 'Zeer slecht', 'Extreem slecht', 'Gevaarlijk'], airs: ['Goede lucht', 'Redelijke lucht', 'Slechte lucht', 'Zeer slechte lucht', 'Extreem slechte lucht', 'Gevaarlijke lucht'],
-      entity: 'Dyson-ventilator of -luchtreiniger', cSpeed: 'Snelheid', cMode: 'Modus', cIndex: 'Luchtkwaliteitsindex', cFilter: 'Levensduur filter', content: 'Standaard: snelheid en luchtkwaliteit. Een probleem komt op de plaats van de luchtkwaliteit.',
+      entity: 'Dyson-ventilator of -luchtreiniger', cSpeed: 'Snelheid', fanSpeed: 'Snelheid', cMode: 'Modus', cIndex: 'Luchtkwaliteitsindex', cFilter: 'Levensduur filter', content: 'Standaard: snelheid en luchtkwaliteit. Een probleem komt op de plaats van de luchtkwaliteit.',
       iconTap: 'Standaard: schakelt de Dyson in of uit' },
   };
   // All problems of a Dyson, most urgent first.
@@ -1693,12 +1806,23 @@
     _speedRow() {
       const id = this._d.fan.entity_id;
       const slider = new Slider((value) => this._call('fan', 'set_percentage', { entity_id: id, percentage: value }), (value) => this._d.percent(value));
-      return this._row({ control: slider, onInfo: { tap: () => this._openDetails(id) }, onIcon: { tap: () => this._call('fan', this._d.on ? 'turn_off' : 'turn_on', { entity_id: id }) } }, (d) => ({
+      const toggle = () => {
+        if (isKnown(this._d.fan)) this._call('fan', this._d.on ? 'turn_off' : 'turn_on', { entity_id: id });
+      };
+      const line = this._row({ control: slider, onInfo: { tap: () => this._openDetails(id) }, onIcon: { tap: toggle } }, (d) => ({
         iconLabel: d.hass.localize('ui.card.tile.icon_toggle', { name: d.name }) || d.name,
-        name: d.text.cSpeed, entity: d.fan, icon: this.params.config.icon, color: d.on ? d.color : OFF,
-        state: d.on && !d.gone && d.speedText !== d.hass.formatEntityState(d.fan) ? [d.hass.formatEntityState(d.fan), d.speedText] : d.speedText,
-        control: { value: d.speed || undefined, min: 0, max: 100, step: d.fan.attributes.percentage_step || 1, gone: d.gone },
+        name: d.text.fanSpeed, entity: d.fan, icon: this.params.config.icon, color: d.on ? d.color : OFF,
+        state: d.on && d.air.level !== undefined ? d.text.airs[d.air.level] : d.hass.formatEntityState(d.fan),
+        control: { value: d.gone ? undefined : d.speed, min: 0, max: 100, step: d.fan.attributes.percentage_step || 1, gone: d.gone },
       }));
+      const heading = sliderHeading(line.row, toggle);
+      slider.onShow = (value) => { heading.level.textContent = Number.isFinite(value) ? this._d.percent(Math.round(value)) : '—'; };
+      return { root: line.root, update: (d) => {
+        line.update(d);
+        heading.power(line.row.last.iconLabel, isKnown(d.fan));
+        const index = d.on && numberOf(d.air.index) !== undefined && put(d.text.index, d.hass.formatEntityState(d.air.index));
+        heading.update(index, d.mode || d.fan.attributes.preset_modes?.length ? d.text.mode : undefined, !d.gone && d.mode && d.modeName(d.mode));
+      } };
     }
 
     _modeRow() {
@@ -1792,7 +1916,9 @@
         name: text.device, icon: 'mdi:information-outline',
         state: now.filters.length && `${text.filter} ${now.percent(Math.min(...now.filters.map((f) => f.value)))}`,
       })));
-      return { rows: [...this._problemRows(FAULTS.length + 1), timer, has(SPEED) && this._speedRow(), has(PRESET) && this._modeRow(), motion, sweep, has(DIRECTION) && this._directionRow(),
+      const controls = [has(PRESET) && this._modeRow(), motion, sweep, has(DIRECTION) && this._directionRow()].filter(Boolean);
+      return { rows: [...this._problemRows(FAULTS.length + 1), timer, has(SPEED) && this._speedRow(),
+        has(SPEED) && controls.length && { root: el('hr') }, ...controls,
         links.length && { root: el('hr') }, ...links].filter(Boolean) };
     }
 

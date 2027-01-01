@@ -25,6 +25,16 @@ test.describe('Studio', () => {
     await card.open('studio');
   });
 
+  test('header power switches the device independently of the slider or target', async ({ card }) => {
+    await card.popUp();
+    const button = card.dialog.locator('.header-power');
+    await button.click();
+    await expectState('fan.studio').toBe('off');
+    await expect(card.dialog.locator('.power-heading h2')).toHaveText('Off');
+    await button.click();
+    await expectState('fan.studio').not.toBe('off');
+  });
+
   test('is switched by its icon', async ({ card }) => {
     await card.tile().locator('ha-tile-icon').click();
     await expectState(F).toBe('off');
@@ -38,15 +48,15 @@ test.describe('Studio', () => {
     await card.popUp();
     await cutOff(card.tile());
     await home.call('fan', 'turn_off', { entity_id: F });
-    await expect(card.row('Speed').locator('.state')).toHaveText('Off');
-    await card.row('Speed').locator('ha-tile-icon').click();
+    await expect(card.row('Fan speed').locator('.state')).toHaveText('Off');
+    await card.row('Fan speed').locator('ha-tile-icon').click();
     await expectState(F).toBe('on');
-    await expect(card.row('Speed').locator('.state')).not.toHaveText('Off');
+    await expect(card.row('Fan speed').locator('.state')).not.toHaveText('Off');
   });
 
   test('has speed, mode and direction', async ({ card }) => {
     await card.popUp();
-    await slide(card, 'Speed', 0.7);
+    await slide(card, 'Fan speed', 0.7);
     await expectState(F, 'percentage').toBe(70);
     await card.row('Mode').getByRole('radio', { name: 'Auto' }).click();
     await expectState(F, 'preset_mode').toBe('auto');
@@ -236,6 +246,17 @@ test.describe('Loft', () => {
     await card.leave();
     await expect(card.names.filter({ hasText: 'Turns off' })).toHaveCount(0);
   });
+});
+
+test('fan heading combines air readings and controls at phone width', async ({ page, card }) => {
+  await page.setViewportSize({ width: 320, height: 860 });
+  await card.open('living_room');
+  await card.popUp();
+  const header = card.row('Fan speed');
+  await expect(header.locator('h2')).toHaveText('Good air');
+  await expect(header.locator('p')).toHaveText('Index 33');
+  await expect(header.locator('strong')).toHaveText(['Manual', '40%']);
+  expect((await header.locator('ha-control-slider').boundingBox()).width).toBeCloseTo((await header.boundingBox()).width);
 });
 
 test('The air graph shows its values', async ({ page, context, card }) => {

@@ -70,7 +70,7 @@ Under **Content → Deep link**, enter a unique name such as `fan` (YAML option 
 
 ## The pop-up
 
-The most important controls come first. Air quality, humidifier, Settings and Device open directly from the first page. Reconnect is in Settings. Device shows filter life, firmware and connection status. Your model decides what is there.
+The header shows air quality, the air quality index, mode and fan speed when available. Drag the full-width slider to change the speed, tap the fan icon or power button to switch power or tap the header text for fan details. Air quality, humidifier, Settings and Device open directly from the first page. Reconnect is in Settings. Device shows filter life, firmware and connection status. Your model decides what is there.
 
 ![Air quality, expanded oscillation controls, humidifier, settings and device](https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/pages.png)
 
