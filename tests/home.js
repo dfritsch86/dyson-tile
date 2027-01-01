@@ -8,6 +8,7 @@ const CHANGED = ['studio', 'loft'];
 const view = (path_, cards) => ({ title: path_, path: path_, type: 'sections', sections: [{ type: 'grid', cards }] });
 const DASHBOARD = { views: [
   view('tiles', FANS.map((name) => card({ entity: `fan.${name}` }))),
+  view('deep-link', [{ type: 'custom:dyson-tile', entity: 'fan.living_room', deep_link: 'tile-details' }]),
   ...[...FANS, ...CHANGED].map((name) => view(name, [card({ entity: `fan.${name}` })])),
   // Badges that open the pop-up of the card.
   { ...view('pill', [card({ entity: 'fan.living_room' }), card({ entity: 'fan.desk' })]), badges: [

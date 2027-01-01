@@ -7,7 +7,7 @@ common({
   small: { view: 'desk' },
   features: ['fan-speed', 'fan-oscillate', 'fan-direction'],
   control: 'ha-control-slider',
-  options: { missing: 5, missingText: 'Entity not found: fan.missing', hidden: 6 },
+  options: { missing: 5, hidden: 6 },
   rows: {
     'Main/Speed': 'fan.living_room', 'Main/Mode': 'fan.living_room', 'Main/Oscillation': 'select.living_room_oscillation_mode',
     'Main/Direction': 'fan.living_room', 'Settings/Reconnect': 'button.living_room_reconnect',
@@ -16,14 +16,14 @@ common({
   detail: 'Mode',
   badges: { only: '.air-graph', count: 1, another: 'Night mode', first: 'Speed' },
   languages: {
-    en: ['40% · Good air', 'Speed', 'Oscillation', 'Aim and width', 'Settings', 'Humidifier'],
-    de: ['Gute Luft', 'Schwenken', 'Ausrichtung und Breite', 'Einstellungen', 'Befeuchter'],
-    es: ['Aire bueno', 'Oscilación', 'Orientación y ángulo', 'Ajustes', 'Humidificador'],
-    fr: ['Air bon', 'Oscillation', 'Orientation et angle', 'Paramètres', 'Humidificateur'],
-    it: ['Aria buona', 'Oscillazione', 'Orientamento e ampiezza', 'Impostazioni', 'Umidificatore'],
-    nl: ['Goede lucht', 'Zwenken', 'Richting en bereik', 'Instellingen', 'Bevochtiger'],
+    en: ['40% · Good air', 'Speed', 'Oscillation', 'Device', 'Settings', 'Humidifier'],
+    de: ['Gute Luft', 'Schwenken', 'Gerät', 'Einstellungen', 'Befeuchter'],
+    es: ['Aire bueno', 'Oscilación', 'Dispositivo', 'Ajustes', 'Humidificador'],
+    fr: ['Air bon', 'Oscillation', 'Appareil', 'Paramètres', 'Humidificateur'],
+    it: ['Aria buona', 'Oscillazione', 'Dispositivo', 'Impostazioni', 'Umidificatore'],
+    nl: ['Goede lucht', 'Zwenken', 'Apparaat', 'Instellingen', 'Bevochtiger'],
     // Not translated: English.
-    pl: ['Good air', 'Oscillation', 'Aim and width', 'Settings', 'Humidifier'],
+    pl: ['Good air', 'Oscillation', 'Device', 'Settings', 'Humidifier'],
   },
 });
 
@@ -32,4 +32,16 @@ test('Options change the tile', async ({ card }) => {
   await expect(card.tile(1).locator('hui-card-features')).toHaveCount(0);
   await expect(card.tile(3).locator('hui-card-features').first()).toBeVisible();
   await expect.poll(async () => plain(await card.state(4).textContent())).toMatch(/^Manual · Index 33 · Filter 64% · /);
+});
+
+test('Native behavior when an oscillation selector disappears and returns', async ({ page, card }) => {
+  const remove = await require('./test.js').stateChanges(page);
+  await card.open('living_room');
+  await card.popUp();
+  await card.enter('Oscillation');
+  const restore = remove('select.living_room_oscillation_mode');
+  await expect(card.details).toHaveCount(0);
+  restore();
+  await card.enter('Oscillation');
+  await expect(card.details).toHaveJSProperty('entityId', 'select.living_room_oscillation_mode');
 });

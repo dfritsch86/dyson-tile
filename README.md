@@ -64,11 +64,15 @@ The speed can also be a row of buttons. Home Assistant shows them only where the
 
 <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/speed-buttons.png" width="412" alt="A tile with the speeds 1 to 10 as buttons, and the oscillation below">
 
+## Open from a badge or notification
+
+Under **Content → Deep link**, enter a unique name such as `fan` (YAML option `deep_link: fan`). Add `#fan` to the URL of the view containing the tile, for example `/dashboard-home/room#fan`. Use that path as the badge’s navigation path or the notification’s destination. The tile opens its dialog once and removes the fragment. Leave the field empty to disable this behavior.
+
 ## The pop-up
 
-The most important controls come first. Air quality, aim and width, humidifier and settings have a page each, with an arrow back. Your model decides what is there.
+The most important controls come first. Air quality, humidifier, Settings and Device open directly from the first page. Reconnect is in Settings. Device shows filter life, firmware and connection status. Your model decides what is there.
 
-![The pages for air quality, aim and width, humidifier and settings](https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/pages.png)
+![Air quality, expanded oscillation controls, humidifier, settings and device](https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/pages.png)
 
 - **Details**: tap the name of a row for Home Assistant's own details of that entity, with its history and settings at the top right.
 - **Air quality**: the graph takes the colors of Dyson's categories, from good to severe. Drag over it with a finger or the mouse to read the time, index and category.
@@ -97,7 +101,7 @@ tap_action:
     page: air_quality
 ```
 
-`page` is `air_quality`, `aim`, `humidifier` or `settings`. Without it, the first page opens. The Dyson Tile of that fan must be on the same page of the dashboard.
+`page` is `air_quality`, `aim`, `humidifier`, `settings` or `device`. Without it, the first page opens. The Dyson Tile of that fan must be on the same page of the dashboard.
 
 <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/badge.png" width="412" alt="A badge with the air quality above the tile">
 
@@ -108,7 +112,7 @@ tap_action:
 
   <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/problems.png" width="412" alt="A tile with a red badge for an empty water tank and two more problems, and one with an orange badge for a filter">
 
-- **Oscillation**: models with the Breeze mode offer 45°, 90° and Breeze, as in Dyson's app. The integration also lists 180° and 350° there, but these Dysons ignore them. Set a wider range with the sweep width; the menu then says "Custom".
+- **Oscillation**: use the arrow beside Oscillation to show the aim and sweep width controls. Models with the Breeze mode offer 45°, 90° and Breeze, as in Dyson's app. The integration also lists 180° and 350° there, but these Dysons ignore them. Set a wider range with the sweep width; the menu then says "Custom".
 - **Humidifier in auto mode**: the Dyson chooses the target humidity itself, so its slider is locked. It is locked too while the humidifier is off.
 
   <img src="https://raw.githubusercontent.com/dfritsch86/dyson-tile/main/images/humidifier.png" width="370" alt="The mode Auto, and the locked slider of the target humidity below it">

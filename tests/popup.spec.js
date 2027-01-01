@@ -86,7 +86,11 @@ test.describe('Studio', () => {
     const button = (index) => card.row('Aim').locator('ha-control-button').nth(index);
     const arc = () => card.dialog.locator('.sweep .arc').getAttribute('d');
     await card.popUp();
-    await card.enter('Aim and width');
+    const toggle = card.row('Oscillation').locator('.sweep-toggle');
+    await expect(card.dialog.locator('.sweep')).toBeHidden();
+    await toggle.click();
+    await expect(card.dialog.locator('.sweep')).toBeVisible();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const before = await arc();
     await slide(card, 'Aim', 0.42);
     await expect.poll(async () => Math.abs(await value() - 147)).toBeLessThan(12);
@@ -108,6 +112,9 @@ test.describe('Studio', () => {
     await page.mouse.up();
     await expect.poll(value).toBeLessThan(start - 3);
     await expect.poll(arc).not.toBe(before);
+    await toggle.click();
+    await expect(card.dialog.locator('.sweep')).toBeHidden();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('has settings', async ({ card }) => {
@@ -126,6 +133,8 @@ test.describe('Studio', () => {
     await expectState('switch.studio_firmware_auto_update').toBe('on');
     await card.row('Reconnect').locator('ha-control-button').click();
     await expectState('button.studio_reconnect').not.toBe('unknown');
+    await card.leave();
+    await card.enter('Device');
     await card.enter('Connection');
     await expect(card.details).toBeVisible();
   });
@@ -188,7 +197,7 @@ test.describe('Loft', () => {
   test('shows its problems', async ({ card }) => {
     const RED = 'rgb(244, 67, 54)';
     const ORANGE = 'rgb(255, 166, 0)';
-    const badge = card.tile().locator('.badge').first();
+    const badge = card.tile().locator('ha-tile-badge').first();
     const orange = (name) => expect.poll(() => card.row(name).evaluate((row) => getComputedStyle(row).getPropertyValue('--color').includes('ffa600')));
     await home.change('loft', { number: { sleep_timer: [60, 0, 540, 15, 'min'] } });
     await expect(card.names.first()).toHaveText('Turns off in 1 hr');
@@ -201,11 +210,11 @@ test.describe('Loft', () => {
       ['Motor fault', 'Water tank empty', 'Check water tank', 'Clean humidifier', 'Humidifier needs maintenance', 'Replace filter', 'Wi-Fi problem']);
     await expect(card.state()).toHaveText(/Motor fault$/);
     await expect(badge).toHaveText('7');
-    await expect(badge).toHaveCSS('background-color', RED);
+    await expect(badge.locator('.badge')).toHaveCSS('background-color', RED);
     await orange('Motor fault').toBe(false);
     await orange('Replace filter').toBe(true);
     await home.change('loft', { problems: ['filter_replacement', 'fault_cldu'], errors: {} });
-    await expect(badge).toHaveCSS('background-color', ORANGE);
+    await expect(badge.locator('.badge')).toHaveCSS('background-color', ORANGE);
     // A fault without a name.
     await home.change('loft', { problems: ['product_error'], errors: { prot: 'FAIL', tnke: 'FAIL' } });
     await expect(card.row('Device fault').locator('.state')).toHaveText('prot');
@@ -270,7 +279,7 @@ test('The air graph shows its values', async ({ page, context, card }) => {
 
 test('A model with two filters shows both, on the tile only if wanted', async ({ card }) => {
   await card.open('attic');
-  const badge = card.tile().locator('.badge').first();
+  const badge = card.tile().locator('ha-tile-badge').first();
   await expect(card.state()).toHaveText(/Water tank empty$/);
   await expect(badge).toHaveText('3');
   await card.popUp();

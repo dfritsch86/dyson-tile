@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 (2027-01-01)
+
+- Find airflow direction under Oscillation and open Settings and Device directly from the main dialog.
+- Open the tile dialog from a dashboard link or notification with an optional deep link.
+- Keep the tile and dialog up to date as entities change. Respect custom tap actions and restore keyboard focus when navigating the dialog.
+
 ## 0.12.1 (2026-12-31)
 
 - Version bump to stay in sync with the other cards.
